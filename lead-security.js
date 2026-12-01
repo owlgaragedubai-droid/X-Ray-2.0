@@ -5,7 +5,8 @@ function protectedPath(urlPath, method) {
   const p = urlPath.toLowerCase().replace(/\/+$/, '') || '/';
   if (p === '/api/leads' && method === 'POST') return false;
   return p === '/leads' || p === '/leads.html' || p === '/crm-demo' ||
-    p === '/demo/aluminstar' || p === '/api/leads' || p.startsWith('/api/leads/');
+    p === '/demo/aluminstar' || p === '/api/leads' || p.startsWith('/api/leads/') ||
+    p === '/analytics' || p === '/analytics.html' || p === '/api/analytics';
 }
 
 function isAdmin(req, env = process.env) {

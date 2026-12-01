@@ -24,7 +24,7 @@ async function run() {
   assert.equal(security.isAdmin({ headers: { authorization: 'Basic ' + Buffer.from('bx:wrong').toString('base64') } }), false);
   const oldLead = { id: 'EXISTING-PRIVATE', inn: '7813640377', email: 'private@example.test', note: 'private note' };
   const records = new Map([[oldLead.id, oldLead]]);
-  let handler, failWrites = false, failReads = false;
+  let handler, failWrites = false, failReads = false, queueClosed = false, queuedResearch = 0;
   class Pool {
     async query(sql, params = []) {
       if (sql.startsWith('CREATE')) return { rows: [] };
@@ -52,6 +52,13 @@ async function run() {
       http: { createServer(fn) { handler = fn; return { listen() {} }; } },
       pg: { Pool }, './lead-security': security,
       './lead-notifications': { createNotifier: () => ({ drain() {} }) },
+      './traffic-analytics': { createTrafficAnalytics: () => ({ init:async()=>true, record:async()=>({ok:true}), report:async()=>({}) }) },
+      './research-jobs': { ...require('./research-jobs'), createResearchJobs: options => {
+        const jobs=require('./research-jobs').createResearchJobs(options), submit=jobs.submit;
+        jobs.submit=(...args)=>{ queuedResearch++; if(queueClosed) throw new Error('test queue full'); return submit(...args); };
+        jobs.getCompany=()=>{ throw new Error('Do not bypass the public research queue'); };
+        return jobs;
+      } },
       './company-intel': { isValidInn: x => x === '7813640377', enrichCompany: async () => ({ company: 'Public research' }) }
     }[key] || require(key))
   });
@@ -69,7 +76,7 @@ async function run() {
       queueMicrotask(() => { if (body) req.emit('data', JSON.stringify(body)); req.emit('end'); });
     });
   }
-  for (const url of ['/api/leads', '/leads.html', '/leads.html/', '/crm-demo', '/demo/aluminstar', '/%6ceads.html', '/a/../leads.html', '//leads.html']) {
+  for (const url of ['/api/leads', '/leads.html', '/leads.html/', '/crm-demo', '/demo/aluminstar', '/%6ceads.html', '/a/../leads.html', '//leads.html', '/analytics.html', '/analytics.html/', '/api/analytics', '/%61nalytics.html']) {
     const response = await request(url);
     assert.equal(response.status, 401, url);
     assert.equal(JSON.stringify(response.body).includes('private@example.test'), false);
@@ -97,6 +104,13 @@ async function run() {
   const another = await request('/api/leads', 'POST', { ...body, note: 'Second independent request', submissionKey: crypto.randomUUID() });
   assert.equal(another.status, 201);
   assert.equal(records.size, 3);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(queuedResearch,2,'Each new lead schedules research through the bounded queue');
+  queueClosed=true;
+  const savedWhileBusy=await request('/api/leads','POST',{...body,submissionKey:crypto.randomUUID()});
+  assert.equal(savedWhileBusy.status,201,'A full research queue must not discard a saved contact');
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(queuedResearch,3);
   failWrites = true;
   assert.equal((await request('/api/leads', 'POST', { ...body, submissionKey: crypto.randomUUID() })).status, 503);
 

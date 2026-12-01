@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>BX — посещаемость и обращения</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    body{font-size:16px}.analyticsShell{width:min(1240px,calc(100% - 36px));margin:auto;padding:42px 0 84px}
+    .analyticsHeader{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px}.analyticsHeader h1{font-size:clamp(34px,5vw,56px);line-height:1.04;letter-spacing:-.05em;margin:10px 0 14px}.analyticsHeader p{max-width:730px;margin:0;color:var(--muted)}
+    .analyticsControls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:22px}.analyticsControls select{appearance:none;min-height:44px;padding:8px 36px 8px 12px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2365757c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;background-size:12px;border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+    .analyticsControls label{display:flex;align-items:center;gap:9px;font-size:14px}.analyticsControls input{width:18px;height:18px;accent-color:var(--accent)}
+    .analyticsNotice{padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--accent-soft);margin-bottom:20px;line-height:1.55}.analyticsNotice.warning{background:#fff5e3;border-color:#e8c98c;color:#665127}.analyticsNotice b{display:block;margin-bottom:5px}.analyticsNotice p{margin:0}.analyticsMeta{font-size:14px;color:var(--muted);margin:0 0 18px}
+    .analyticsKpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.analyticsKpi{padding:22px}.analyticsKpi span{display:block;font-size:14px;color:var(--muted)}.analyticsKpi strong{display:block;font-size:38px;line-height:1.2;letter-spacing:-.04em;margin:10px 0}.analyticsKpi small{display:block;font-size:14px;color:var(--muted)}
+    .analyticsPanel{padding:24px;margin:18px 0}.analyticsPanel h2{font-size:24px;line-height:1.2;margin:0 0 8px}.analyticsPanel>p{margin:0 0 20px;color:var(--muted);font-size:14px}.analyticsTableWrap{overflow:auto}.analyticsTable{width:100%;border-collapse:collapse;font-size:14px;min-width:660px}.analyticsTable caption{text-align:left;color:var(--muted);padding:0 0 12px}.analyticsTable th{font-weight:750;color:var(--muted);text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);white-space:nowrap}.analyticsTable td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.analyticsTable td:not(:first-child),.analyticsTable th:not(:first-child){text-align:right}.analyticsTable tbody tr:last-child td{border-bottom:0}.analyticsTable .partial{font-size:12px;color:var(--muted);display:block;text-align:left}.trafficBar{display:inline-block;width:90px;height:6px;border-radius:4px;background:var(--surface-3);margin-left:12px;vertical-align:middle;overflow:hidden}.trafficBar i{height:100%;background:var(--accent);display:block}
+    .analyticsTwo{display:grid;grid-template-columns:1fr 1fr;gap:18px}.analyticsTwo .analyticsPanel{margin:0}.analyticsEvents{display:grid;gap:0}.analyticsEvent{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}.analyticsEvent:last-child{border:0}.analyticsEvent b{font-size:19px}.analyticsNotes{margin:14px 0 0;padding-left:22px;color:var(--muted);font-size:14px}.analyticsNotes li{margin:10px 0}.analyticsEmpty{padding:22px;color:var(--muted);text-align:center}.analyticsFoot{font-size:14px;color:var(--muted);margin-top:24px;line-height:1.65}.analyticsFoot code{background:var(--surface-2);padding:2px 6px;border-radius:5px}.analyticsNav{display:flex;align-items:center;gap:14px;margin-left:auto;font-size:14px}
+    @media(max-width:900px){.analyticsKpis{grid-template-columns:repeat(2,1fr)}.analyticsTwo{grid-template-columns:1fr}.analyticsHeader{display:block}.analyticsHeader .btn{margin-top:18px}}
+    @media(max-width:600px){.analyticsNav{gap:10px}.analyticsNav a:first-child{display:none}.analyticsPanel{padding:17px}.analyticsKpis{gap:9px}.analyticsKpi{padding:16px}.analyticsKpi strong{font-size:31px}.analyticsHeader h1{font-size:36px}.analyticsControls{gap:12px}.analyticsControls button{width:100%}.trafficBar{display:none}.analyticsShell{padding-top:28px}}
+  </style>
+</head>
+<body>
+<header class="nav"><div class="shell navin"><a class="brand" href="/"><span>BX</span></a><nav class="analyticsNav" aria-label="Внутренняя навигация"><a href="/leads.html">Обращения</a><a href="/company-check.html?bx_test=1">Тестировать анализ</a><a href="/">На сайт</a></nav></div></header>
+<main class="analyticsShell">
+  <div class="analyticsHeader"><div><div class="eyebrow">Внутренняя аналитика</div><h1>От посещения к задаче</h1><p>Просмотры страниц, работа с анализом компаний и обращения за экспертным разбором. Все дни — по московскому времени.</p></div></div>
+  <div class="analyticsControls">
+    <label for="days">Период <select id="days"><option value="7">7 дней</option><option value="14">14 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select></label>
+    <label><input id="tests" type="checkbox">Включить тестовые события</label>
+    <button class="btn primary" id="reload" type="button">Обновить</button>
+  </div>
+  <div id="notice" class="analyticsNotice" role="status" aria-live="polite"><b>Загружаем статистику</b><p>Проверяем доступные данные.</p></div>
+  <div id="results" hidden>
+    <p class="analyticsMeta" id="meta"></p>
+    <div class="analyticsKpis" id="kpis"></div>
+    <section class="panel analyticsPanel"><h2>Активность по дням</h2><p>В период включены сегодняшние незавершённые сутки. Прочерк означает, что измерение ещё не было подключено.</p><div class="analyticsTableWrap"><table class="analyticsTable"><thead><tr><th>Дата</th><th>Просмотры</th><th>Сеансы вкладок</th><th>Анализ начат</th><th>Результаты</th><th>Заявки</th></tr></thead><tbody id="daily"></tbody></table></div></section>
+    <div class="analyticsTwo">
+      <section class="panel analyticsPanel"><h2>Действия на сайте</h2><p>Количество событий, а не количество уникальных людей. Повторный запуск анализа учитывается отдельно.</p><div id="events" class="analyticsEvents"></div></section>
+      <section class="panel analyticsPanel"><h2>Качество измерения</h2><p id="testSummary"></p><ul class="analyticsNotes" id="notes"></ul></section>
+    </div>
+    <section class="panel analyticsPanel"><h2>Страницы</h2><p>Сохраняются только разрешённые адреса страниц без параметров, ИНН и контактных данных.</p><div class="analyticsTableWrap"><table class="analyticsTable"><thead><tr><th>Страница</th><th>Просмотры</th><th>Анализ начат</th><th>К экспертному разбору</th><th>Заявки</th></tr></thead><tbody id="paths"></tbody></table></div></section>
+  </div>
+  <p class="analyticsFoot">Для собственных проверок открой страницу с параметром <code>?bx_test=1</code>. Тестовый режим сохранится в этой вкладке. Параметр <code>?bx_test=0</code> его выключит. Статистика до подключения счётчика не восстанавливается. Уникальные люди и источники переходов этим счётчиком не определяются.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var labels={page_view:'Просмотр страницы',session_start:'Начало сеанса вкладки',company_start:'Начало анализа компании',company_ready:'Результат по компании получен',company_insufficient:'Недостаточно данных о компании',market_start:'Начало анализа рынка',market_ready:'Результат по рынку получен',market_insufficient:'Недостаточно рыночных данных',expert_click:'Переход к экспертному разбору',lead_created:'Заявка сохранена сервером'};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m];});};
+  var fmt=function(n){return Number(n||0).toLocaleString('ru-RU');};
+  var date=function(s){return new Date(s).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});};
+  var shortDate=function(s){return s.slice(8,10)+'.'+s.slice(5,7);};
+  var allEvents=function(t){return Object.values(t||{}).reduce(function(n,x){return n+Number(x||0);},0);};
+  var notice=document.getElementById('notice');
+  var button=document.getElementById('reload');
+  async function load(){
+    button.disabled=true;notice.className='analyticsNotice';notice.innerHTML='<b>Обновляем статистику</b><p>Проверяем доступные данные.</p>';
+    try{
+      var query=new URLSearchParams({days:document.getElementById('days').value});
+      if(document.getElementById('tests').checked)query.set('includeTests','1');
+      var response=await fetch('/api/analytics?'+query.toString(),{credentials:'same-origin',cache:'no-store',referrerPolicy:'no-referrer'});
+      if(response.status===401)throw new Error('Для просмотра статистики требуется вход во внутреннюю панель BX.');
+      var data=await response.json();
+      if(!response.ok||data.ok===false)throw new Error('Статистика сейчас недоступна. Попробуйте обновить страницу.');
+      var report=data.report||data;
+      if(!report.totals||!Array.isArray(report.byDay))throw new Error('Получен неполный ответ счётчика.');
+      render(report);document.getElementById('results').hidden=false;
+    }catch(error){
+      notice.className='analyticsNotice warning';notice.innerHTML='<b>Не удалось получить статистику</b><p>'+esc(error.message)+'</p>';
+      document.getElementById('results').hidden=true;
+    }finally{button.disabled=false;}
+  }
+  function render(report){
+    var t=report.totals;
+    var stored=report.storage==='postgres';
+    notice.className='analyticsNotice'+(!stored||!report.completePeriod?' warning':'');
+    notice.innerHTML='<b>'+(stored?'Измерение подключено '+esc(date(report.measuredSince)):'Показана временная статистика')+'</b><p>'+(stored?(report.completePeriod?'Данные доступны за выбранный период. Сегодняшние сутки ещё не завершены.':'История за выбранный период неполная. Дата начала и ограничения указаны в этой панели.'):'События хранятся только в памяти текущего процесса. Полной истории за неделю здесь нет.')+'</p>';
+    document.getElementById('meta').textContent='Обновлено: '+date(report.generatedAt)+' МСК · '+(report.includeTests?'Тестовые события включены':'Тестовые события исключены');
+    var cards=[['Просмотры страниц',t.page_view,'События видимых страниц'],['Сеансы вкладок',t.session_start,'Новый сеанс после 30 минут бездействия'],['Анализ компании',t.company_start,'Количество запусков'],['Сохранённые заявки',t.lead_created,'Подтверждённое сохранение сервером']];
+    document.getElementById('kpis').innerHTML=cards.map(function(c){return '<article class="panel analyticsKpi"><span>'+esc(c[0])+'</span><strong>'+fmt(c[1])+'</strong><small>'+esc(c[2])+'</small></article>';}).join('');
+    var max=Math.max(1,...report.byDay.map(function(row){return row.events?row.events.page_view:0;}));
+    document.getElementById('daily').innerHTML=report.byDay.map(function(row){
+      if(!row.events)return '<tr><td>'+esc(shortDate(row.day))+'<span class="partial">Измерение не велось</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>';
+      var e=row.events;
+      return '<tr><td>'+esc(shortDate(row.day))+(row.coverage==='partial'?'<span class="partial">Неполные сутки</span>':'')+'</td><td>'+fmt(e.page_view)+'<span class="trafficBar" aria-hidden="true"><i style="width:'+Math.round(e.page_view/max*100)+'%"></i></span></td><td>'+fmt(e.session_start)+'</td><td>'+fmt(e.company_start)+'</td><td>'+fmt(e.company_ready)+'</td><td>'+fmt(e.lead_created)+'</td></tr>';
+    }).join('');
+    document.getElementById('events').innerHTML=Object.keys(labels).map(function(event){return '<div class="analyticsEvent"><span>'+esc(labels[event])+'</span><b>'+fmt(t[event])+'</b></div>';}).join('');
+    document.getElementById('testSummary').textContent='Тестовых событий в доступных данных: '+fmt(allEvents(report.testTotals))+'. '+(report.includeTests?'Они включены в основные показатели.':'Они не входят в основные показатели.');
+    var notes=(report.warnings||[]).slice();
+    var unsaved=allEvents(report.unpersistedTotals);
+    if(unsaved)notes.unshift('Отдельно в памяти: '+fmt(unsaved)+' событий, не включённых в основные итоги.');
+    document.getElementById('notes').innerHTML=notes.map(function(text){return '<li>'+esc(text)+'</li>';}).join('');
+    document.getElementById('paths').innerHTML=report.byPath.length?report.byPath.map(function(row){return '<tr><td>'+esc(row.path)+'</td><td>'+fmt(row.events.page_view)+'</td><td>'+fmt(row.events.company_start)+'</td><td>'+fmt(row.events.expert_click)+'</td><td>'+fmt(row.events.lead_created)+'</td></tr>';}).join(''):'<tr><td colspan="5" class="analyticsEmpty">За доступный период событий пока нет.</td></tr>';
+  }
+  button.addEventListener('click',load);document.getElementById('days').addEventListener('change',load);document.getElementById('tests').addEventListener('change',load);load();
+})();
+</script>
+</body>
+</html>

@@ -1,108 +1,68 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BX — проверка компании по ИНН</title>
-<link rel="stylesheet" href="/styles.css">
-<style>
-.checkShell{width:min(1120px,calc(100% - 40px));margin:auto;padding:64px 0 100px}
-.checkHero{max-width:850px}.checkHero h1{font-size:clamp(44px,6vw,72px);line-height:.98;letter-spacing:-.055em;margin:12px 0 20px}.checkHero p{font-size:19px;color:var(--muted)}
-.searchBox{margin-top:30px;padding:24px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.searchBox label{display:grid;gap:8px;font-weight:800}.searchBox input{width:100%;padding:16px;border:1px solid #cfdcda;border-radius:13px;font-size:19px;letter-spacing:.04em;background:white}.searchHint{grid-column:1/-1;color:var(--muted);font-size:12px}
-.loadingBox{margin-top:16px;padding:34px;text-align:center}.spin{width:34px;height:34px;border:3px solid #dce8e5;border-top-color:var(--accent);border-radius:50%;margin:auto;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.companyHead{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:18px}.companyHead h2{font-size:36px;letter-spacing:-.04em;margin:6px 0}.companyHead p{color:var(--muted);margin:0}.badges{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.badge{display:inline-flex;padding:7px 10px;border-radius:999px;background:#eaf5f3;border:1px solid #cfe7e2;color:var(--accent);font-size:11px;font-weight:850}.badge.bad{background:#fff0ed;border-color:#f0d3cf;color:var(--bad)}.badge.warn{background:#fff8eb;border-color:#eadfbf;color:var(--warn)}
-.profile{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}.profileItem{padding:13px;border:1px solid var(--line);border-radius:12px;background:#fbfcfc}.profileItem span{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.profileItem b{font-size:13px}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.metric{padding:16px;border:1px solid var(--line);border-radius:14px;background:#f9fbfa}.metric span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.metric b{font-size:19px}
-.recommend{margin-top:14px;padding:18px;border-radius:14px;background:linear-gradient(135deg,#eaf4f2,#fff);border:1px solid #d5e5e1}.recommend strong{display:block;font-size:18px;margin-top:4px}
-.analysisGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}.signalList,.ideaList{display:grid;gap:10px;margin-top:12px}.signal{padding:15px;border:1px solid var(--line);border-left:4px solid var(--unknown);border-radius:13px;background:#fbfcfc}.signal.good{border-left-color:var(--good)}.signal.warn{border-left-color:var(--warn)}.signal.bad{border-left-color:var(--bad)}.signal b{display:block;margin-bottom:4px}.signal span{color:var(--muted);font-size:13px}.idea{padding:13px 14px;border-radius:12px;background:#f7faf9;border:1px solid var(--line)}
-.sourcesPanel{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}.sourceRows{display:grid;gap:8px;margin-top:10px}.sourceRow{display:grid;grid-template-columns:210px 100px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fbfcfc}.sourceRow b{font-size:13px}.sourceRow span{font-size:12px;color:var(--muted)}.sourceStatus{font-weight:850}.sourceStatus.ok{color:var(--good)}.sourceStatus.error{color:var(--bad)}.sourceStatus.limited{color:var(--warn)}.sourceRow a{font-size:12px;color:var(--accent);font-weight:750}
-.saveRow{display:flex;justify-content:space-between;gap:18px;align-items:center;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}.saveRow p{color:var(--muted);margin:0;max-width:650px}.notice{margin-top:14px;padding:14px 16px;border-radius:13px;background:#f7faf9;border:1px solid var(--line);color:var(--muted)}.err{padding:18px;margin-top:16px;border:1px solid #f0d3cf;background:#fff7f5;border-radius:14px;color:#98483e}
-.saved{padding:28px;margin-top:16px;background:linear-gradient(135deg,#edf8f4,#fff)}.saved h2{font-size:32px;margin:8px 0}.savedGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.savedGrid div{padding:13px;border:1px solid var(--line);border-radius:12px;background:white}.savedGrid span{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
-@media(max-width:900px){.profile,.metrics{grid-template-columns:1fr 1fr}.sourceRow{grid-template-columns:1fr 90px}.sourceRow span:nth-child(3){grid-column:1/-1}.analysisGrid{grid-template-columns:1fr}}
-@media(max-width:700px){.searchBox{grid-template-columns:1fr}.companyHead,.saveRow{display:block}.badges{justify-content:flex-start;margin-top:12px}.saveRow .btn{margin-top:14px}.profile,.metrics,.savedGrid{grid-template-columns:1fr}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Предварительная аналитика компании по ИНН: проверяемые финансовые данные, рыночное окружение и сравнение компаний. Открытая тестовая версия BX для всех отраслей России.">
+  <meta name="theme-color" content="#102b3a">
+  <title>Компания и её рынок — BX</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/company-check.css?v=20261201">
+  <script src="/traffic.js?v=20261201" defer></script>
+  <script src="/company-check.js?v=20261201" defer></script>
 </head>
-<body>
-<header class="nav"><div class="shell navin"><a class="brand" href="/">BX<small>ДИАГНОСТИКА БИЗНЕСА</small></a><nav class="menu"><a href="/company-check.html">Проверить компанию</a><a href="/quick-scan">Диагностика</a></nav><a class="btn ghost" href="/">На сайт</a></div></header>
-<main class="checkShell">
-  <div class="checkHero">
-    <div class="eyebrow">АВТОАНАЛИЗ КОМПАНИИ</div>
-    <h1>Введите ИНН. BX сам соберёт открытую картину.</h1>
-    <p>Проверяем официальный ЕГРЮЛ и бухгалтерскую отчётность ФНС, затем дополняем картину несколькими открытыми реестрами. Если один источник не отвечает, система продолжает поиск.</p>
-  </div>
-  <div class="panel searchBox">
-    <label>ИНН компании<input id="inn" inputmode="numeric" maxlength="12" placeholder="Например, 7731316299"></label>
-    <button class="btn primary" id="analyze">ПРОАНАЛИЗИРОВАТЬ →</button>
-    <div class="searchHint">Показываем не только результат, но и протокол источников — что ответило, что не нашло данные и где возникло ограничение.</div>
-  </div>
-  <div id="out"></div>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
-let current=null;
-
-function validInn(v){
- const inn=String(v||'').replace(/\D/g,'');
- if(inn.length===10){const k=[2,4,10,3,5,9,4,6,8];return k.reduce((a,w,i)=>a+w*+inn[i],0)%11%10===+inn[9]}
- if(inn.length===12){const a=[7,2,4,10,3,5,9,4,6,8],b=[3,7,2,4,10,3,5,9,4,6,8];return a.reduce((s,w,i)=>s+w*+inn[i],0)%11%10===+inn[10]&&b.reduce((s,w,i)=>s+w*+inn[i],0)%11%10===+inn[11]}
- return false;
-}
-async function call(url,opts){
- const r=await fetch(url,opts); const j=await r.json(); if(!r.ok||!j.ok) throw new Error(j.error||'Ошибка'); return j;
-}
-function statusClass(s){return s==='ok'?'ok':s==='ограничен'?'limited':s==='ошибка'?'error':''}
-function sourceLabel(s){return s==='ok'?'ДАННЫЕ ЕСТЬ':s==='ограничен'?'ОГРАНИЧЕН':s==='ошибка'?'ОШИБКА':'НЕТ ДАННЫХ'}
-function row(label,value){return value?'<div class="profileItem"><span>'+esc(label)+'</span><b>'+esc(value)+'</b></div>':''}
-function render(research){
- const p=research.profile||{};
- const metrics=research.metrics||[];
- const signals=research.signals||[];
- const ideas=research.hypotheses||[];
- const sources=research.sources||[];
- const statusTone=p.status==='Недействующая'?'bad':p.status==='Действующая'?'':'warn';
- current={inn:research.inn,name:research.company||research.legalName||('Компания '+research.inn),legal:research.legalName||'',research};
- $('out').innerHTML=`<section class="panel" style="padding:28px;margin-top:16px">
-   <div class="companyHead">
-     <div><div class="eyebrow">РЕЗУЛЬТАТ АВТОАНАЛИЗА</div><h2>${esc(current.name)}</h2><p>${current.legal&&current.legal!==current.name?esc(current.legal)+' · ':''}ИНН ${esc(current.inn)}</p></div>
-     <div class="badges"><span class="badge ${statusTone}">${esc(p.status||'Статус не определён')}</span><span class="badge">уверенность: ${esc(research.confidence||'низкая')}</span><span class="badge">${esc((research.sourceCoverage?.successful||0)+' из '+(research.sourceCoverage?.total||0)+' источников')}</span></div>
-   </div>
-   <div class="profile">
-     ${row('ОГРН',p.ogrn)}${row('КПП',p.kpp)}${row('Регистрация',p.registrationDate)}${row('Прекращение',p.liquidationDate)}
-     ${row('Руководитель',p.director)}${row('Сотрудники',p.employees)}${row('Арбитражные дела',p.arbitrationCount)}${row('Исполнительные производства',p.enforcementCount)}
-   </div>
-   ${p.address?'<div class="notice"><b>Адрес:</b> '+esc(p.address)+'</div>':''}
-   ${p.okved?'<div class="notice"><b>Основная деятельность:</b> '+esc(p.okved)+'</div>':''}
-   ${metrics.length?'<div class="metrics" style="margin-top:14px">'+metrics.map(m=>'<div class="metric"><span>'+esc(m.label)+'</span><b>'+esc(m.value)+'</b></div>').join('')+'</div>':'<div class="notice">Числовая финансовая отчётность в ответивших источниках не найдена.</div>'}
-   <div class="analysisGrid">
-     <div><div class="eyebrow">ЧТО ВИДИТ СИСТЕМА</div><div class="signalList">${signals.map(x=>'<div class="signal '+esc(x.tone)+'"><b>'+esc(x.title)+'</b><span>'+esc(x.text)+'</span></div>').join('')}</div></div>
-     <div><div class="eyebrow">ЧТО ПРОВЕРЯТЬ ДАЛЬШЕ</div><div class="ideaList">${ideas.map((x,i)=>'<div class="idea"><b>'+(i+1)+'.</b> '+esc(x)+'</div>').join('')}</div></div>
-   </div>
-   <div class="sourcesPanel"><div class="eyebrow">ПРОТОКОЛ ИСТОЧНИКОВ</div><div class="sourceRows">
-     ${sources.map(s=>'<div class="sourceRow"><b>'+esc(s.name)+'</b><div class="sourceStatus '+statusClass(s.status)+'">'+sourceLabel(s.status)+'</div><span>'+esc(s.detail||'')+'</span><a href="'+esc(s.url)+'" target="_blank" rel="noopener">Открыть ↗</a></div>').join('')}
-   </div></div>
-   <div class="saveRow"><p>Сформулируйте вопрос по результатам проверки и оставьте контакт для ответа.</p><button class="btn primary" id="saveLead">ОБСУДИТЬ РЕЗУЛЬТАТ →</button></div>
-   <div class="notice">${esc(research.caveat||'Это предварительная оценка по открытым данным.')}</div>
- </section>`;
- $('saveLead').onclick=saveLead;
-}
-async function analyze(){
- const inn=$('inn').value.replace(/\D/g,'');
- if(!validInn(inn)){ $('out').innerHTML='<div class="err">ИНН не прошёл проверку контрольной суммы.</div>'; return; }
- $('analyze').disabled=true;
- $('out').innerHTML='<div class="panel loadingBox"><div class="spin"></div><h3>Проверяем ФНС и открытые реестры</h3><p>Система перебирает несколько источников и последние отчётные годы.</p></div>';
- try{
-   const j=await call('/api/company-research',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({inn})});
-   render(j.research);
- }catch(e){ $('out').innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
- finally{$('analyze').disabled=false}
-}
-function saveLead(){
- if(!current)return;
- location.href='/contact?'+new URLSearchParams({inn:current.inn,company:current.name}).toString();
-}
-$('analyze').onclick=analyze;
-$('inn').addEventListener('keydown',e=>{if(e.key==='Enter')analyze()});
-</script>
+<body class="radar-page">
+  <header class="nav"><div class="shell navin">
+    <a class="brand" href="/" aria-label="BX — главная"><span>BX</span><small>СИСТЕМА РЕШЕНИЙ СОБСТВЕННИКА</small></a>
+    <nav class="radar-nav" aria-label="Навигация"><a href="/methodology">Как мы анализируем</a><a href="/contact">Обсудить задачу</a></nav>
+  </div></header>
+  <main class="radar-shell">
+    <section class="radar-hero" aria-labelledby="page-title">
+      <div>
+        <div class="pilot-label">Открытая тестовая версия · Все отрасли РФ</div>
+        <h1 id="page-title">Твоя компания.<br><em>Её рынок.</em><br>Следующее решение.</h1>
+        <p class="hero-copy">Начни с ИНН. Проверь открытые сведения о бизнесе, уточни рынок и сравни компании. У каждого подтверждённого показателя — свой источник и период.</p>
+      </div>
+      <aside class="radar-intro" aria-label="Что входит в проверку">
+        <div class="eyebrow">ПЕРВЫЙ ВЗГЛЯД НА БИЗНЕС</div>
+        <h2>От фактов<br>к вопросам по делу.</h2>
+        <ul><li><b>Компания</b><span>ИНН, деятельность, доступная отчётность</span></li><li><b>Окружение</b><span>Конкуренты и компании похожего масштаба</span></li><li><b>Следующий шаг</b><span>Что проверить вместе с экспертом BX</span></li></ul>
+        <p>Автоматический отчёт помогает подготовить вопросы. Экспертный разбор начинается с проверки данных и задачи собственника.</p>
+      </aside>
+    </section>
+    <div id="testNotice" class="test-notice" hidden>Режим проверки: твои действия учитываются отдельно от посетителей сайта.</div>
+    <form class="lookup-panel panel" id="companyForm" novalidate>
+      <div><label for="inn">ИНН компании или ИП</label><input id="inn" name="inn" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="10 или 12 цифр" aria-describedby="innHint" required><p class="field-hint" id="innHint">Начать можно с любой отрасли. Полнота отчёта зависит от доступных сведений.</p></div>
+      <button class="btn primary" id="analyze" type="submit">Получить профиль</button>
+    </form>
+    <div id="companyStatus" role="status" aria-live="polite"></div>
+    <section id="companyReport" class="report-section" aria-labelledby="companyTitle" hidden></section>
+    <section id="marketSection" class="report-section panel market-section" aria-labelledby="marketHeading" hidden>
+      <div class="section-heading"><div><div class="eyebrow">РЫНОЧНОЕ ОКРУЖЕНИЕ</div><h2 id="marketHeading">Уточни, кого сравниваем.</h2></div><p>Фактические продажи могут происходить далеко от юридического адреса. Подтверди деятельность и территорию работы.</p></div>
+      <form id="marketForm" novalidate>
+        <div class="market-fields">
+          <label for="activity">Продукт или услуга<input id="activity" maxlength="240" placeholder="Например: производство упаковки" required></label>
+          <label for="territory">Где работаешь<input id="territory" maxlength="180" placeholder="Город, адрес точки или география продаж" required></label>
+          <label for="businessScope">Что анализируем<select id="businessScope"><option value="company">Компанию — одно юридическое лицо</option><option value="location">Отдельную точку или филиал</option><option value="group">Сеть или группу компаний</option></select></label>
+          <label for="website">Сайт компании <span class="optional">необязательно</span><input id="website" type="url" maxlength="250" placeholder="https://example.ru"></label>
+          <label for="wordstatRegionId" id="demandRegionField" hidden>Регион поискового интереса<select id="wordstatRegionId"><option value="">Выбрать регион из каталога</option></select><span class="field-hint" id="demandRegionHint">Регион статистики может отличаться от адреса регистрации.</span></label>
+        </div>
+        <details class="candidate-input" open>
+          <summary>Добавить известные компании для сравнения</summary>
+          <label for="candidateInns">До пяти ИНН<textarea id="candidateInns" rows="2" maxlength="120" placeholder="Раздели ИНН пробелом, запятой или новой строкой"></textarea></label>
+          <p class="field-hint">Можно указать конкурентов или компании для сравнения. Сам факт добавления не подтверждает, что это прямые конкуренты.</p>
+        </details>
+        <div id="marketAvailability" class="source-note" role="status"></div>
+        <div class="market-submit"><button type="submit" class="btn primary" id="analyzeMarket">Исследовать окружение</button><span>Подбор и сравнение — по доступным подтверждённым данным.</span></div>
+      </form>
+      <div id="marketStatus" role="status" aria-live="polite"></div>
+    </section>
+    <section id="marketReport" class="report-section" aria-labelledby="marketReportTitle" hidden></section>
+    <section id="expertSection" class="expert-panel" hidden>
+      <div><div class="eyebrow">ЭКСПЕРТНЫЙ РАЗБОР BX</div><h2>Теперь — к твоему вопросу.</h2><p>Разберём причины, проверим риски и определим, какие действия стоит тестировать. Уточним необходимые данные и объём работы перед началом проекта.</p></div>
+      <div class="expert-actions"><button id="expertContact" class="btn primary" type="button">Обсудить результат с BX</button><button id="printReport" class="btn ghost" type="button">Сохранить отчёт в PDF</button><p>Предварительная проверка доступна без заявки.</p></div>
+    </section>
+    <footer class="radar-footer"><span>BX · Управляющий партнёр — Сергей Савинов</span><p>В тестовой версии отсутствие сведений не означает отсутствие деятельности, выручки или конкурентов. Отчёт не заменяет проверку первичных данных.</p><p>Для оценки работы сервиса считаем обезличенные открытия страниц и действия. ИНН, контактные данные и IP-адреса в счётчик не записываются.</p><a href="/">Вернуться на сайт BX</a></footer>
+  </main>
 </body>
 </html>

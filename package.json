@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "dev": "node dev-server.cjs",
     "start": "node server-v4.js"
   },
   "engines": {

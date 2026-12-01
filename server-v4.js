@@ -7,6 +7,9 @@ const { createNotifier } = require('./lead-notifications');
 const { createMailGateway } = require('./work-mail');
 const { Pool } = require('pg');
 const { enrichCompany, isValidInn } = require('./company-intel');
+const { enrichMarket, getMarketCapabilities, fetchMarketRegions } = require('./market-intel');
+const { createResearchJobs, ResearchError } = require('./research-jobs');
+const { createTrafficAnalytics } = require('./traffic-analytics');
 
 const publicDir = path.join(__dirname, 'public');
 const dataDir = path.join(__dirname, 'data');
@@ -37,6 +40,11 @@ const pool = process.env.DATABASE_URL ? new Pool({
 let databaseReady=false;
 const notifier=createNotifier(pool);
 const workMail=createMailGateway(pool);
+const researchJobs=createResearchJobs({enrichCompany,enrichMarket,isValidInn});
+const traffic=createTrafficAnalytics(pool);
+traffic.init().catch(()=>console.error('Analytics storage not ready'));
+const trafficBudgets=new Map();
+let trafficGlobal={minute:0,count:0};
 const notificationTimer=setInterval(()=>{ if(databaseReady) notifier.drain(); },30000);
 notificationTimer.unref();
 
@@ -112,6 +120,27 @@ function readBody(req){
   });
 }
 function event(type,title,detail){ return {type,title,detail,at:new Date().toISOString()}; }
+
+function sameOrigin(req){
+  if(!req.headers.origin) return true;
+  try { return new URL(req.headers.origin).host === req.headers.host; }
+  catch(e) { return false; }
+}
+function requireJson(req,res){
+  if(!sameOrigin(req)) { json(res,403,{ok:false,error:'Отправьте запрос со страницы BX.'}); return false; }
+  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||'')) {
+    json(res,415,{ok:false,error:'Отправьте запрос через форму сайта.'}); return false;
+  }
+  return true;
+}
+function allowTrafficEvent(req){
+  const minute=Math.floor(Date.now()/60000), key=researchJobs.clientKey(req);
+  if(trafficGlobal.minute!==minute){trafficGlobal={minute,count:0};trafficBudgets.clear();}
+  const count=trafficBudgets.get(key)||0;
+  if(count>=120 || trafficGlobal.count>=3000) return false;
+  trafficBudgets.set(key,count+1);trafficGlobal.count++;
+  return true;
+}
 
 const questionSchema=[
   {key:'finance_visibility',domain:'Финансы',weight:1.2},
@@ -196,6 +225,45 @@ function scoreLead(research,fit=70){
 }
 
 async function api(req,res,urlPath){
+  if(urlPath==='/api/market-capabilities' && req.method==='GET'){
+    return json(res,200,{ok:true,capabilities:getMarketCapabilities()});
+  }
+  if(urlPath==='/api/market-regions' && req.method==='GET'){
+    try { return json(res,200,{ok:true,catalog:await fetchMarketRegions()}); }
+    catch(e) { return json(res,503,{ok:false,error:'Каталог регионов временно недоступен.'}); }
+  }
+  if(urlPath==='/api/research-jobs' && req.method==='POST'){
+    if(!requireJson(req,res)) return;
+    try{
+      const body=await readBody(req);
+      const job=researchJobs.submit(body,researchJobs.clientKey(req));
+      return json(res,202,{ok:true,job});
+    }catch(e){ return json(res,e.status||400,{ok:false,error:e instanceof ResearchError?e.message:'Проверьте параметры исследования.'}); }
+  }
+  if(urlPath.startsWith('/api/research-jobs/') && req.method==='GET'){
+    const job=researchJobs.poll(urlPath.slice('/api/research-jobs/'.length));
+    if(!job) return json(res,404,{ok:false,error:'Исследование истекло или сервер был обновлён. Запустите проверку снова.'});
+    return json(res,200,{ok:true,job});
+  }
+  if(urlPath==='/api/analytics/event' && req.method==='POST'){
+    if(!requireJson(req,res)) return;
+    if(!allowTrafficEvent(req)) return json(res,429,{ok:false,error:'Слишком много событий.'});
+    try{
+      const body=await readBody(req);
+      // Low-cost aggregates only. Known automation is excluded; this does not
+      // imply that every remaining browser event is a unique human.
+      if(/bot|spider|crawler|headless|uptime|healthcheck/i.test(req.headers['user-agent']||'')) return json(res,202,{ok:true,status:'ignored'});
+      const result=await traffic.record(body);
+      return json(res,result.ok?202:400,result);
+    }catch(e){ return json(res,400,{ok:false,error:'Некорректное событие.'}); }
+  }
+  if(urlPath==='/api/analytics' && req.method==='GET'){
+    try{
+      const u=new URL(req.url,'http://localhost');
+      const report=await traffic.report({days:Math.min(90,Math.max(1,Number(u.searchParams.get('days'))||7)),includeTests:u.searchParams.get('includeTests')==='1'||u.searchParams.get('tests')==='1'});
+      return json(res,200,{ok:true,report});
+    }catch(e){ return json(res,503,{ok:false,error:'Аналитика временно недоступна.'}); }
+  }
   if(urlPath==='/api/diagnostic' && req.method==='POST'){
     try{
       const body=await readBody(req);
@@ -206,13 +274,15 @@ async function api(req,res,urlPath){
 
   if(urlPath==='/api/company-research' && (req.method==='POST'||req.method==='GET')){
     try{
+      if(req.method==='POST' && !requireJson(req,res)) return;
       const body=req.method==='POST'?await readBody(req):{};
       const u=new URL(req.url,'http://localhost');
       const inn=body.inn||u.searchParams.get('inn')||'';
-      const research=await enrichCompany({inn});
+      const job=researchJobs.submit({kind:'company',inn},researchJobs.clientKey(req));
+      const {research}=await researchJobs.waitFor(job.id);
       return json(res,200,{ok:true,research});
     }catch(e){
-      return json(res,400,{ok:false,error:'Не удалось выполнить автоматический анализ компании.',detail:e.message});
+      return json(res,e.status||400,{ok:false,error:e instanceof ResearchError?e.message:'Не удалось выполнить автоматический анализ компании.'});
     }
   }
 
@@ -242,12 +312,15 @@ async function api(req,res,urlPath){
       const now=new Date().toISOString();
       const submissionKey=typeof body.submissionKey==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.submissionKey)?body.submissionKey.toLowerCase():randomUUID();
       const submissionHash=createHash('sha256').update(JSON.stringify({inn,...fields})).digest('hex');
+      const linkedReport=researchJobs.getForLead(body.reportId,inn);
       const lead={
         id:'BX-'+submissionKey, ...fields, inn, submissionHash,
         company:fields.company||('Компания '+inn), legalName:'',
         source:'Форма сайта BX', sourceType:'Сайт', demo:false,
         stage:'Новая заявка', qualification:'Требует проверки', leadScore:0,
-        createdAt:now, updatedAt:now, research:null,
+        createdAt:now, updatedAt:now, research:linkedReport?.research||null,
+        marketResearch:linkedReport?.market||null,
+        reportContext:linkedReport?{id:linkedReport.id,createdAt:linkedReport.createdAt,...linkedReport.context}:null,
         notification:{state:'pending',queuedAt:now},
         events:[event('intake','Получено обращение','Контакт и вопрос сохранены.')]
       };
@@ -261,8 +334,12 @@ async function api(req,res,urlPath){
       }
       // Public callers receive only the receipt for their own submission.
       json(res,201,{ok:true,requestId:lead.id});
+      traffic.record({event:'lead_created',path:'/contact',is_test:body.is_test===true,token:lead.id},{trusted:true}).catch(()=>{});
       notifier.drain();
-      enrichCompany({inn}).then(async research=>{
+      // Saving the contact succeeds even when the public research budget is
+      // exhausted. Background enrichment shares the same bounded queue.
+      Promise.resolve().then(()=>researchJobs.submit({kind:'company',inn},researchJobs.clientKey(req)))
+      .then(job=>researchJobs.waitFor(job.id)).then(async ({research})=>{
         await pool.query("UPDATE bx_leads SET payload=jsonb_set(payload,'{research}',$2::jsonb), updated_at=NOW() WHERE id=$1",[lead.id,JSON.stringify(research)]);
       }).catch(()=>console.error('Lead research deferred'));
       return;
@@ -289,7 +366,7 @@ http.createServer(async (req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','same-origin');
   if(protectedPath(urlPath,req.method)) res.setHeader('X-Robots-Tag','noindex, nofollow');
-  if(urlPath==='/health') return json(res,200,{ok:true,service:'business-xray',version:'v4.1',storage:databaseReady?'PostgreSQL':'fallback'});
+  if(urlPath==='/health') return json(res,200,{ok:true,service:'business-xray',version:'v4.2-market-pilot',storage:databaseReady?'PostgreSQL':'fallback'});
   if(urlPath.startsWith('/api/')){
     const handled=await api(req,res,urlPath);
     if(handled!==false) return;
@@ -311,5 +388,5 @@ http.createServer(async (req,res)=>{
     if(!res.headersSent) return json(res,500,{ok:false,error:'Запрос временно недоступен.'});
     res.end();
   }
-}).listen(port,'0.0.0.0',()=>console.log('Business X-Ray v4.1 listening on',port));
+}).listen(port,'0.0.0.0',()=>console.log('Business X-Ray v4.2 listening on',port));
 

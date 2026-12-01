@@ -126,7 +126,7 @@ function home(){
       <div class="actions"><a class="btn ghost" href="/methodology">ПОЛНАЯ МЕТОДОЛОГИЯ →</a></div>
     </div></section>
 
-    <section class="section tight"><div class="shell"><div class="panel ctaBand"><div><div class="eyebrow">НАЧАТЬ С ПРОСТОГО</div><h2>Проверьте компанию или сформулируйте вопрос собственника.</h2></div><div><p>По ИНН BX соберёт открытый профиль компании. Для полноценного решения потребуется Data Room и интервью.</p>${actions('/company-check.html','ПРОВЕРИТЬ ПО ИНН','/contact','ЗАПРОСИТЬ РАЗБОР')}</div></div></div></section>`;
+    <section class="section tight"><div class="shell"><div class="panel ctaBand"><div><div class="eyebrow">НАЧАТЬ С ПРОСТОГО</div><h2>Проверьте компанию или сформулируйте вопрос собственника.</h2></div><div><p>По ИНН BX соберёт доступные сведения и поможет сравнить компании. Источники и пропуски видны в отчёте. Подробный разбор начинается с данных и вопроса собственника.</p>${actions('/company-check.html','ПРОВЕРИТЬ ПО ИНН','/contact','ЗАПРОСИТЬ РАЗБОР')}</div></div></div></section>`;
 }
 
 function about(){
@@ -233,7 +233,7 @@ function tools(){
   app.innerHTML = pageHero('ИНСТРУМЕНТЫ','Не отдельная тестовая страница, а вход в продукт BX.','Инструменты помогают начать разговор и собрать предварительную картину. Полноценное решение требует данных компании и интервью.',actions('/company-check.html','ПРОВЕРИТЬ ПО ИНН','/quick-scan','БЫСТРАЯ ДИАГНОСТИКА')) + `
   <section class="section"><div class="shell"><div class="toolsGrid">
     ${[
-      ['⌕','Проверка компании по ИНН','Открытые реестры, регистрационный статус, финансовый снимок, сигналы и вопросы для первой встречи.','/company-check.html'],
+      ['⌕','Компания и её рынок','Проверка по ИНН для всех отраслей, источники финансовых показателей, сравнение компаний и вопросы для экспертного разбора. Открытая тестовая версия.','/company-check.html'],
       ['◌','Быстрая диагностика','Предварительные вопросы по деньгам, продажам, управлению и прозрачности бизнеса.','/quick-scan'],
       ['▤','Пример результата','Как BX объясняет главную проблему, причины, действия и ограничения.','/sample-report'],
       ['⌘','Кабинет собственника','Демонстрация карты здоровья бизнеса, решений и статуса изменений.','/portal-demo'],
@@ -262,7 +262,7 @@ function contact(){
   app.innerHTML = pageHero('ЗАПРОСИТЬ РАЗБОР','Начните с вопроса, который нельзя решить ещё одной планёркой.','Для предварительной квалификации нужен ИНН компании и короткое описание задачи.') + `
   <section class="section noLine"><div class="shell"><div class="contactLayout">
     <div class="panel contactIntro"><div class="eyebrow">КАК НАЧАТЬ</div><h2>Три шага до содержательного разговора.</h2><p>Заявка не означает автоматическую продажу проекта. Сначала BX проверяет, есть ли задача, данные и основания двигаться дальше.</p><div class="contactSteps"><div><i>1</i><span><b>Компания и ИНН</b><br><span class="muted">проверяем открытый контур</span></span></div><div><i>2</i><span><b>Вопрос собственника</b><br><span class="muted">что именно нужно решить</span></span></div><div><i>3</i><span><b>Квалификация</b><br><span class="muted">пилот, встреча или честный отказ</span></span></div></div></div>
-    <form class="panel contactForm" id="leadForm"><div class="eyebrow">ЗАЯВКА</div><div class="formGrid"><label>Компания<input id="company" required placeholder="Название компании"></label><label>ИНН<input id="inn" required inputmode="numeric" maxlength="12" placeholder="10 или 12 цифр"></label><label>Ваше имя<input id="contactName" autocomplete="name" maxlength="120" placeholder="Как к вам обращаться"></label><label>Ваша роль<input id="role" maxlength="120" placeholder="Собственник / CEO / CFO"></label><label>Email<input id="email" type="email" autocomplete="email" maxlength="254" placeholder="Для ответа на ваш вопрос"></label><label>Телефон<input id="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="Можно указать вместо email"></label><label>Формат<select id="request"><option>Полная диагностика бизнеса</option><option>Проверка отдельного решения</option><option>90 дней изменений</option><option>Партнёр собственника</option></select></label></div><label>Главный вопрос<textarea id="note" rows="5" required maxlength="5000" placeholder="Что происходит и какое решение вы хотите принять?"></textarea></label><div class="formNote">Отправляя заявку, вы соглашаетесь на обработку указанных данных для связи и предварительного анализа компании.</div><button class="btn primary" type="submit">ОТПРАВИТЬ ЗАЯВКУ →</button><div id="formState"></div></form>
+    <form class="panel contactForm" id="leadForm"><div class="eyebrow">ЗАЯВКА</div><div class="formGrid"><label>Компания<input id="company" required placeholder="Название компании"></label><label>ИНН<input id="inn" required inputmode="numeric" maxlength="12" placeholder="10 или 12 цифр"></label><label>Ваше имя<input id="contactName" autocomplete="name" maxlength="120" placeholder="Как к вам обращаться"></label><label>Ваша роль<input id="role" maxlength="120" placeholder="Собственник / CEO / CFO"></label><label>Email<input id="email" type="email" autocomplete="email" maxlength="254" placeholder="Для ответа на ваш вопрос"></label><label>Телефон<input id="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="Можно указать вместо email"></label><label>Формат<select id="request"><option>Полная диагностика бизнеса</option><option>Экспертный разбор компании и рынка</option><option>Проверка отдельного решения</option><option>90 дней изменений</option><option>Партнёр собственника</option></select></label></div><label>Главный вопрос<textarea id="note" rows="5" required maxlength="5000" placeholder="Что происходит и какое решение вы хотите принять?"></textarea></label><div class="formNote">Отправляя заявку, вы соглашаетесь на обработку указанных данных для связи и предварительного анализа компании.</div><button class="btn primary" type="submit">ОТПРАВИТЬ ЗАЯВКУ →</button><div id="formState"></div></form>
   </div></div></section>`;
   const form = document.getElementById('leadForm');
   let submissionKey=crypto.randomUUID();
@@ -270,6 +270,17 @@ function contact(){
   const initial=new URLSearchParams(location.search);
   document.getElementById('company').value=initial.get('company')||'';
   document.getElementById('inn').value=(initial.get('inn')||'').replace(/\D/g,'').slice(0,12);
+  const reportId=/^[a-f0-9-]{36}$/.test(initial.get('report')||'')?initial.get('report'):'';
+  if(reportId){
+    document.getElementById('request').value='Экспертный разбор компании и рынка';
+    try{
+      const context=JSON.parse(sessionStorage.getItem('bx_report_context')||'null');
+      if(context && context.reportId===reportId && context.inn===document.getElementById('inn').value && Date.now()-context.at<1800000){
+        document.getElementById('note').value=String(context.note||'').slice(0,5000);
+      }
+    }catch(e){}
+  }
+
   form.addEventListener('submit',async(e)=>{
     e.preventDefault();
     const button=form.querySelector('button'); const box=document.getElementById('formState');
@@ -278,7 +289,7 @@ function contact(){
       const email=document.getElementById('email').value.trim();
       const phone=document.getElementById('phone').value.trim();
       if(!email && !phone) throw new Error('Укажите email или телефон для ответа.');
-      const response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({submissionKey,email,phone,contactName:document.getElementById('contactName').value,company:document.getElementById('company').value,inn:document.getElementById('inn').value,contactRole:document.getElementById('role').value,request:document.getElementById('request').value,note:document.getElementById('note').value,source:'Основной сайт BX',sourceType:'Сайт'})});
+      const response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({submissionKey,reportId,is_test:window.bxTrafficIsTest?.()===true,email,phone,contactName:document.getElementById('contactName').value,company:document.getElementById('company').value,inn:document.getElementById('inn').value,contactRole:document.getElementById('role').value,request:document.getElementById('request').value,note:document.getElementById('note').value,source:'Основной сайт BX',sourceType:'Сайт'})});
       const data=await response.json(); if(!response.ok||!data.ok) throw new Error(data.error||'Не удалось отправить заявку');
       const message=document.createElement('div'); message.className='formSuccess';
       message.textContent='Обращение сохранено. Номер: '+data.requestId+'. Мы ответим по указанному контакту.'; box.replaceChildren(message); form.reset(); submissionKey=crypto.randomUUID();
