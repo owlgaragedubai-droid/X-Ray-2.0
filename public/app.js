@@ -83,22 +83,105 @@ function home(){
   setMeta('BX — система решений собственника','Диагностика бизнеса, независимая проверка гипотез и управляемое внедрение решений собственника.');
   app.innerHTML = `
     <section class="hero shell">
-      <div>
+      <div class="heroCopy">
         <div class="eyebrow">СИСТЕМА РЕШЕНИЙ СОБСТВЕННИКА</div>
-        <h1>Понять бизнес. Проверить решение.</h1>
+        <h1 class="heroTitle"><span class="heroTitleLine">Понять бизнес.</span> <span class="heroTitleLine heroTitleLineAccent">Проверить решение.</span></h1>
         <p class="lead">Где теряются деньги, какие расходы требуют проверки и что учесть перед вложением. BX помогает собственнику связать цифры, риски и конкретные действия.</p>
         ${actions('/contact','ОБСУДИТЬ ЗАДАЧУ СОБСТВЕННИКА','/company-check.html','ПРОВЕРИТЬ ПО ИНН')}
         <div class="micro">Сначала доказательства. Потом вывод. Потом действие.</div>
       </div>
-      <div class="panel heroMark">
-        <div class="scanLine"></div>
-        <div class="heroMarkTop"><strong>Бизнес становится понятным, когда видна связь решений с деньгами.</strong><span>BX / 2026</span></div>
-        <div class="heroOrbit">
-          <div class="orbitCenter"><span>РЕШЕНИЕ</span><span>СОБСТВЕННИКА</span></div>
-          <span class="orbitNode o1">Финансы</span><span class="orbitNode o2">Продажи</span><span class="orbitNode o3">Операции</span><span class="orbitNode o4">Люди</span><span class="orbitNode o5">Рынок</span>
-        </div>
-        <div class="heroMarkBottom"><div><b>Данные</b><span>что действительно известно</span></div><div><b>Конфликт</b><span>где функции не согласны</span></div><div><b>Действие</b><span>что делать первым</span></div></div>
-      </div>
+      <figure class="heroArt">
+        <div class="heroArtKicker"><span>БИЗНЕС В ПЕРСПЕКТИВЕ</span><span class="heroArtSignature" aria-hidden="true">BX</span></div>
+        <svg class="heroSculpture" viewBox="0 0 640 600" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bxArtWarm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="artStopLight"/><stop offset=".42" class="artStopAccent"/><stop offset="1" class="artStopShadow"/></linearGradient>
+            <linearGradient id="bxArtPale" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="artStopLight"/><stop offset=".68" class="artStopPaper"/><stop offset="1" class="artStopAccent"/></linearGradient>
+            <linearGradient id="bxArtEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="artStopAccent"/><stop offset="1" class="artStopShadow"/></linearGradient>
+            <linearGradient id="bxArtNight" x1="0" y1="1" x2="1" y2="0"><stop offset="0" class="artStopShadow"/><stop offset=".42" class="artStopAccent"/><stop offset=".78" class="artStopLight"/><stop offset="1" class="artStopAccent"/></linearGradient>
+            <filter id="bxArtShadow" x="-60%" y="-100%" width="220%" height="300%"><feGaussianBlur stdDeviation="12"/></filter>
+            <pattern id="bxArtHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0V9" class="artHatch"/></pattern>
+            <g id="bxFold">
+              <path class="artEdge" d="M104 410 197 482 197 521 104 448Z"/>
+              <path class="artDeep" d="M197 482 512 164 512 203 197 521Z"/>
+              <path fill="url(#bxArtPale)" d="M104 410 418 92 512 164 197 482Z"/>
+              <path class="artFrontEdge" d="M119 131 119 169 426 487 426 449Z"/>
+              <path class="artDeep" d="M426 449 520 414 520 452 426 487Z"/>
+              <path fill="url(#bxArtWarm)" d="M119 131 213 96 520 414 426 449Z"/>
+              <path class="artHighlight" d="M104 410 418 92 512 164M119 131 213 96 520 414"/>
+            </g>
+          </defs>
+          <g class="sculptureGroup artCopper">
+            <path class="artFloor" d="M48 502 340 350 598 490"/>
+            <ellipse class="artGround" cx="324" cy="512" rx="173" ry="22" filter="url(#bxArtShadow)"/>
+            <g class="artObject"><use href="#bxFold"/></g>
+            <path class="artFloor" d="M44 546H596"/>
+          </g>
+          <g class="sculptureGroup artGraphite">
+            <path class="artFloor" d="M52 492 320 348 592 492M320 348V72"/>
+            <ellipse class="artGround" cx="324" cy="506" rx="176" ry="22" filter="url(#bxArtShadow)"/>
+            <g class="artObject" transform="translate(0 6)">
+              <path class="artDeep" d="M117 404 407 104 501 155 501 181 211 481 117 430Z"/>
+              <path fill="url(#bxArtNight)" d="M117 404 407 104 501 155 211 455Z"/>
+              <path class="artGraphiteGroove" d="M140 416 430 116M163 428 453 128M187 441 477 141"/>
+              <path class="artDeep" d="M134 150 220 119 509 417 509 444 423 475 134 177Z"/>
+              <path fill="url(#bxArtWarm)" d="M134 150 220 119 509 417 423 448Z"/>
+              <path class="artGraphiteGroove" d="M155 143 444 440M177 135 466 433M199 127 487 424"/>
+              <path class="artHighlight" d="M134 150 220 119 509 417M117 404 407 104 501 155"/>
+            </g>
+          </g>
+          <g class="sculptureGroup artCobalt">
+            <path class="artDraftGrid" d="M80 120H560M80 210H560M80 300H560M80 390H560M80 480H560M140 70V530M230 70V530M320 70V530M410 70V530M500 70V530"/>
+            <path class="artDraftOutline" d="M128 443 445 111 533 194 216 526ZM128 161 215 107 531 430 444 486Z"/>
+            <path class="artDraftPale" d="M106 421 423 89 511 172 194 504Z"/>
+            <path fill="url(#bxArtHatch)" d="M106 421 423 89 511 172 194 504Z"/>
+            <path class="artDraftAccent" d="M106 139 193 85 509 408 422 464Z"/>
+            <path class="artDraftOutline" d="M106 139 193 85 509 408 422 464ZM106 421 423 89 511 172 194 504Z"/>
+            <path class="artDraftFine" d="M76 548H564M76 542V554M564 542V554M576 80V507M570 80H582M570 507H582"/>
+          </g>
+          <g class="sculptureGroup artSage">
+            <ellipse class="artGround" cx="322" cy="504" rx="171" ry="22" filter="url(#bxArtShadow)"/>
+            <path class="artOrganicBack" d="M123 428C235 393 219 154 339 126C441 102 443 326 508 391"/>
+            <path class="artOrganicLine" d="M123 428C235 393 219 154 339 126C441 102 443 326 508 391"/>
+            <path class="artOrganicFront" d="M142 166C235 124 250 331 340 383C410 424 451 373 500 438"/>
+            <path class="artOrganicFine" d="M142 153C235 111 250 318 340 370C410 411 451 360 500 425M142 180C235 138 250 345 340 397C410 438 451 387 500 452"/>
+            <path class="artContour" d="M96 448C234 410 210 124 336 97C460 70 461 322 531 376M96 465C250 433 228 159 343 151C422 146 417 340 486 408"/>
+          </g>
+          <g class="sculptureGroup artAtelier">
+            <ellipse class="artGround" cx="328" cy="498" rx="169" ry="18" filter="url(#bxArtShadow)"/>
+            <path class="artPaperBack" d="M116 132 443 83 531 441 204 490Z"/>
+            <path class="artPaperFold" d="M116 132 317 302 204 490Z"/>
+            <path class="artPaperLight" d="M116 132 443 83 317 302Z"/>
+            <path class="artPaperFront" d="M317 302 531 441 204 490Z"/>
+            <path class="artPaperCrease" d="M116 132 317 302 531 441M443 83 317 302 204 490"/>
+            <path class="artPaperRibbon" d="M128 375 459 164 481 235 151 446Z"/>
+            <path class="artPaperRibbonEdge" d="M151 446 481 235 481 253 151 464Z"/>
+            <path class="artHighlight" d="M128 375 459 164 481 235"/>
+          </g>
+          <g class="sculptureGroup artMidnight">
+            <ellipse class="artGround" cx="325" cy="506" rx="156" ry="18" filter="url(#bxArtShadow)"/>
+            <g class="artNightObject">
+              <path class="artNightBack" d="M128 423C47 314 422 54 511 166C596 274 210 530 128 423Z"/>
+              <path class="artNightFront" d="M129 175C212 62 594 325 507 427C420 530 45 280 129 175Z"/>
+              <path class="artNightHighlight" d="M129 175C212 62 594 325 507 427"/>
+              <path class="artNightBridge" d="M128 423C93 377 141 310 214 252"/>
+              <path class="artNightGlint" d="M144 432C110 389 148 331 209 279"/>
+            </g>
+            <path class="artNightTrace" d="M68 470C-4 329 452 1 567 118"/>
+          </g>
+          <g class="sculptureGroup artSignal">
+            <path class="artSignalRail" d="M64 471 460 72M102 529 550 80M92 80 554 542"/>
+            <path class="artSignalShadow" d="M103 418 417 100 518 177 204 495Z"/>
+            <path class="artSignalPale" d="M103 392 417 74 518 151 204 469Z"/>
+            <path class="artSignalEdge" d="M204 469 518 151 518 177 204 495Z"/>
+            <path class="artSignalAccent" d="M124 115 205 87 512 405 431 433Z"/>
+            <path class="artSignalAccent" d="M101 154 182 126 489 444 408 472Z"/>
+            <path class="artSignalEdge" d="M408 472 489 444 489 468 408 496Z"/>
+            <path class="artSignalHighlight" d="M124 115 205 87 512 405M101 154 182 126 489 444"/>
+            <path class="artSignalRail" d="M80 548H564"/>
+          </g>
+        </svg>
+        <figcaption class="heroArtCaption"><span>Факты.</span><span>Смысл.</span><strong>Решение.</strong></figcaption>
+      </figure>
     </section>
 
     <section class="section"><div class="shell"><div class="sectionHead"><div><div class="eyebrow">С ЧЕМ ПРИЙТИ</div><h2>Начните с задачи своего бизнеса.</h2></div><p class="sectionIntro">Работаем с компаниями разных отраслей. Глубина анализа, необходимые данные и состав специалистов зависят от конкретного вопроса.</p></div><div class="problemGrid">

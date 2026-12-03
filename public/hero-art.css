@@ -1,0 +1,30 @@
+/* BX: an original study of intersecting planes. All artwork is local SVG. */
+.heroCopy{min-width:0}.heroTitleLine{display:block}.heroTitleLineAccent{color:var(--accent)}
+.heroArt{position:relative;isolation:isolate;min-width:0;margin:0;padding:24px 28px 22px;overflow:hidden;border:1px solid var(--line);border-radius:var(--hero-radius,8px);background:var(--hero-bg,var(--surface-2));color:var(--ink)}
+.heroArtKicker{display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative;z-index:1;font-size:12px;line-height:1.35;letter-spacing:.11em;font-weight:650;color:var(--muted)}
+.heroArtSignature{font-size:30px;font-weight:800;letter-spacing:-.08em;line-height:1;color:var(--ink)}
+.heroSculpture{display:block;width:calc(100% + 48px);max-width:none;height:auto;aspect-ratio:640/600;margin:0 -24px;overflow:visible}
+.heroArtCaption{display:flex;gap:18px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:18px;font-size:15px;line-height:1.25;letter-spacing:-.02em;color:var(--muted)}
+.heroArtCaption strong{font-weight:650;color:var(--ink)}
+.artStopLight{stop-color:var(--art-light,#ead8bb)}.artStopAccent{stop-color:var(--art-accent,#bd6945)}.artStopShadow{stop-color:var(--art-shadow,#633d2c)}.artStopPaper{stop-color:var(--surface,#f8f2e7)}
+.sculptureGroup{display:none}.artCopper{display:block}html[data-theme]:not([data-theme="copper"]) .artCopper{display:none}
+html[data-theme="graphite"] .artGraphite,html[data-theme="cobalt"] .artCobalt,html[data-theme="sage"] .artSage,html[data-theme="atelier"] .artAtelier,html[data-theme="midnight"] .artMidnight,html[data-theme="signal"] .artSignal{display:block}
+.artGround{fill:var(--art-shadow,#633d2c);opacity:.2}.artFloor{fill:none;stroke:var(--ink);stroke-width:1;opacity:.1}
+.artEdge{fill:var(--art-accent,#bd6945)}.artDeep{fill:var(--art-shadow,#633d2c)}.artFrontEdge{fill:url(#bxArtEdge)}.artHighlight{fill:none;stroke:var(--art-light,#ead8bb);stroke-width:1.1;opacity:.7}
+.artGraphiteGroove{fill:none;stroke:var(--art-shadow);stroke-width:1.25;opacity:.63}
+.artDraftGrid{fill:none;stroke:var(--ink);stroke-width:1;opacity:.06}.artDraftOutline{fill:none;stroke:var(--art-accent);stroke-width:1.3}.artDraftPale{fill:var(--surface)}.artDraftAccent{fill:var(--art-accent)}.artDraftFine{fill:none;stroke:var(--ink);stroke-width:1;opacity:.3}.artHatch{fill:none;stroke:var(--art-accent);stroke-width:1;opacity:.28}
+.artOrganicBack,.artOrganicFront{fill:none;stroke-linecap:round;stroke-linejoin:round}.artOrganicBack{stroke:url(#bxArtWarm);stroke-width:74}.artOrganicFront{stroke:url(#bxArtPale);stroke-width:70}.artOrganicLine{fill:none;stroke:var(--art-light);stroke-width:2;opacity:.5}.artOrganicFine{fill:none;stroke:var(--art-shadow);stroke-width:1;opacity:.22}.artContour{fill:none;stroke:var(--art-accent);stroke-width:1;opacity:.22}
+.artPaperBack{fill:var(--art-shadow);opacity:.15}.artPaperFold{fill:var(--art-light)}.artPaperLight{fill:var(--surface)}.artPaperFront{fill:var(--surface-2)}.artPaperCrease{fill:none;stroke:var(--art-shadow);stroke-width:1;opacity:.18}.artPaperRibbon{fill:var(--art-accent)}.artPaperRibbonEdge{fill:var(--art-shadow)}
+.artNightBack,.artNightFront,.artNightBridge,.artNightGlint,.artNightHighlight{fill:none;stroke-linecap:round}.artNightBack{stroke:url(#bxArtNight);stroke-width:34}.artNightFront{stroke:url(#bxArtWarm);stroke-width:39}.artNightBridge{stroke:url(#bxArtNight);stroke-width:35}.artNightGlint{stroke:var(--art-light);stroke-width:1.5;opacity:.7}.artNightHighlight{stroke:var(--art-light);stroke-width:1.4;opacity:.6}.artNightTrace{fill:none;stroke:var(--art-light);stroke-width:1;opacity:.16}
+.artNightObject{transform-origin:320px 300px;animation:bxSculptureDrift 12s ease-in-out infinite}
+.artSignalRail{fill:none;stroke:var(--ink);stroke-width:1;opacity:.15}.artSignalShadow{fill:var(--art-shadow);opacity:.2}.artSignalPale{fill:var(--art-light)}.artSignalAccent{fill:var(--art-accent)}.artSignalEdge{fill:var(--art-shadow)}.artSignalHighlight{fill:none;stroke:var(--surface);stroke-width:1.3;opacity:.6}
+html[data-theme="graphite"] .heroArt{border-color:color-mix(in srgb,var(--art-light) 14%,transparent)}
+html[data-theme="cobalt"] .heroArt{border-radius:0}html[data-theme="cobalt"] .heroArtSignature{font-weight:500}
+html[data-theme="sage"] .heroArt{border-radius:160px 160px 18px 18px;padding-top:44px}.heroArtKicker span:first-child{max-width:70%}html[data-theme="sage"] .heroArtKicker{justify-content:center}html[data-theme="sage"] .heroArtSignature{display:none}
+html[data-theme="atelier"] .heroArt{border:none;overflow:visible;padding-left:12px;padding-right:12px;background:transparent}html[data-theme="atelier"] .heroArtKicker{border-top:1px solid var(--line);padding-top:17px}html[data-theme="atelier"] .heroArtSignature{font-family:Georgia,serif;font-weight:400}
+html[data-theme="midnight"] .heroArt{border-radius:32px;background:var(--hero-bg);border-color:color-mix(in srgb,var(--art-light) 14%,transparent)}
+html[data-theme="signal"] .heroArt{border-radius:0;border-left:4px solid var(--accent)}html[data-theme="signal"] .heroArtKicker{font-weight:750}
+@keyframes bxSculptureDrift{0%,100%{transform:rotate(-2deg) translateY(3px)}50%{transform:rotate(2deg) translateY(-4px)}}
+@media(max-width:1050px){.heroArt{width:100%;max-width:680px;justify-self:center}.heroSculpture{max-height:520px;aspect-ratio:640/600}}
+@media(max-width:640px){.heroArt{padding:18px 20px}.heroArtKicker{font-size:11px;letter-spacing:.08em}.heroArtSignature{font-size:26px}.heroSculpture{width:calc(100% + 36px);margin:0 -18px;max-height:390px}.heroArtCaption{font-size:14px;padding-top:15px;gap:12px}html[data-theme="sage"] .heroArt{border-radius:110px 110px 16px 16px;padding-top:32px}}
+@media(prefers-reduced-motion:reduce){.artNightObject{animation:none}}
