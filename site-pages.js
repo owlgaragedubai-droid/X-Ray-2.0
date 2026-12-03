@@ -51,24 +51,32 @@ function renderPage(urlPath, options={}) {
   const context={window,document,location:{pathname:normalized,search:''},URL,URLSearchParams,Intl,Date};
   script.runInNewContext(context,{timeout:250});
   const status=window.BX_PAGE_NOT_FOUND?404:200;
+  // Use the same first-party editorial image in the page and link previews.
+  // The client picks it from a fixed local catalogue; provider URLs never enter the head.
+  const pageImage=window.BX_PAGE_IMAGE;
+  const shareImage=status===200 && pageImage && /^\/images\/editorial\/[a-z0-9-]+\.webp$/.test(pageImage.src || '')
+    ? {url:origin+pageImage.src,alt:String(pageImage.alt || ''),width:1400,height:875}
+    : null;
   const article=articles.find(a=>normalized==='/intelligence/'+a.slug);
   const isArticle=Boolean(article && status===200);
   const clientArticles=articles.map(a => isArticle && a.slug===article.slug ? a : ({
     slug:a.slug,title:a.title,summary:a.summary,category:a.category,kind:a.kind,
-    publishedAt:a.publishedAt,updatedAt:a.updatedAt,review:{status:'approved'}
+    publishedAt:a.publishedAt,updatedAt:a.updatedAt,queryCluster:a.queryCluster,review:{status:'approved'}
   }));
   const noindex=status!==200 || demoPaths.has(normalized);
   const organization={'@context':'https://schema.org','@type':'Organization',name:'BX',url:origin,email:'sv@savinov.club'};
   const structured=isArticle?{
     '@context':'https://schema.org','@type':article.kind==='news'?'NewsArticle':'Article',
     headline:article.title,description:article.summary,url:canonical,
+    ...(shareImage?{image:[shareImage.url]}:{}),
     mainEntityOfPage:{'@type':'WebPage','@id':canonical},
     datePublished:article.publishedAt,
     ...(article.updatedAt && Number.isFinite(Date.parse(article.updatedAt))?{dateModified:article.updatedAt}:{}),
     author:{'@type':'Organization',name:article.author||'Редакция BX',url:origin+'/about'},
     publisher:{'@type':'Organization',name:'BX',url:origin},inLanguage:'ru'
   }:organization;
-  const head=`\n  <link rel="canonical" href="${escapeHtml(canonical)}">\n  <meta name="robots" content="${noindex?'noindex, nofollow':'index, follow'}">\n  <meta property="og:locale" content="ru_RU">\n  <meta property="og:site_name" content="BX">\n  <meta property="og:type" content="${isArticle?'article':'website'}">\n  <meta property="og:title" content="${escapeHtml(document.title)}">\n  <meta property="og:description" content="${escapeHtml(description)}">\n  <meta property="og:url" content="${escapeHtml(canonical)}">\n  <meta name="twitter:card" content="summary">\n  <meta name="twitter:title" content="${escapeHtml(document.title)}">\n  <meta name="twitter:description" content="${escapeHtml(description)}">${status===200?`\n  <script type="application/ld+json">${scriptJson(structured)}</script>`:''}\n`;
+  const imageMeta=shareImage?`\n  <meta property="og:image" content="${escapeHtml(shareImage.url)}">\n  <meta property="og:image:width" content="${shareImage.width}">\n  <meta property="og:image:height" content="${shareImage.height}">\n  <meta property="og:image:alt" content="${escapeHtml(shareImage.alt)}">\n  <meta name="twitter:image" content="${escapeHtml(shareImage.url)}">\n  <meta name="twitter:image:alt" content="${escapeHtml(shareImage.alt)}">`:'';
+  const head=`\n  <link rel="canonical" href="${escapeHtml(canonical)}">\n  <meta name="robots" content="${noindex?'noindex, nofollow':'index, follow'}">\n  <meta property="og:locale" content="ru_RU">\n  <meta property="og:site_name" content="BX">\n  <meta property="og:type" content="${isArticle?'article':'website'}">\n  <meta property="og:title" content="${escapeHtml(document.title)}">\n  <meta property="og:description" content="${escapeHtml(description)}">\n  <meta property="og:url" content="${escapeHtml(canonical)}">${imageMeta}\n  <meta name="twitter:card" content="${shareImage?'summary_large_image':'summary'}">\n  <meta name="twitter:title" content="${escapeHtml(document.title)}">\n  <meta name="twitter:description" content="${escapeHtml(description)}">${status===200?`\n  <script type="application/ld+json">${scriptJson(structured)}</script>`:''}\n`;
   let html=template.replace(/<title>[\s\S]*?<\/title>/,()=>`<title>${escapeHtml(document.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/,()=>`<meta name="description" content="${escapeHtml(description)}">`)
     .replace('</head>',()=>head+'</head>')

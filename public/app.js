@@ -6,7 +6,94 @@ const safeSlug = value => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(value || ''))
 const safeSourceUrl = value => { try { const u = new URL(value); return /^https?:$/.test(u.protocol) && !u.username && !u.password ? u.href : ''; } catch(e) { return ''; } };
 const publicArticles = () => (Array.isArray(window.BX_ARTICLES) ? window.BX_ARTICLES : []).filter(a => a && safeSlug(a.slug) && a.review?.status === 'approved' && a.title && a.publishedAt && Number.isFinite(Date.parse(a.publishedAt)) && Date.parse(a.publishedAt) <= Date.now()).sort((a,b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 const dateLabel = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('ru-RU',{year:'numeric',month:'long',day:'numeric',timeZone:'Europe/Moscow'}).format(new Date(value)) : '';
-function articleCards(items){ return items.map(a => `<a class="panel articleCard" href="/intelligence/${encodeURIComponent(a.slug)}"><div class="articleMeta"><span>${escapeHtml(a.category || 'Решения собственника')}</span><span>${a.kind === 'news' ? 'Новость с разбором' : 'Практический разбор'}</span></div><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.summary)}</p><div class="articleCardFoot"><time datetime="${escapeHtml(a.publishedAt)}">${escapeHtml(dateLabel(a.publishedAt))}</time><b>Читать разбор</b></div></a>`).join(''); }
+// Local editorial photography is selected by subject, never by client identity.
+const editorialPhotos = Object.freeze({
+  "growth": {
+    "alt": "Стеклянный атриум с металлическими конструкциями и естественным светом",
+    "label": "Прибыль и развитие"
+  },
+  "diagnosis": {
+    "alt": "Специалист проверяет документы и делает пометки за рабочим столом",
+    "label": "Диагностика бизнеса"
+  },
+  "clients": {
+    "alt": "Коллеги обсуждают данные и диаграммы за рабочим столом",
+    "label": "Клиенты и продажи"
+  },
+  "reporting": {
+    "alt": "Ноутбук с аналитическими графиками на рабочем столе",
+    "label": "Управленческие данные"
+  },
+  "cash-flow": {
+    "alt": "Финансовые отчёты и калькулятор на рабочем столе",
+    "label": "Денежный поток"
+  },
+  "people": {
+    "alt": "Команда совместно работает над документами за большим столом",
+    "label": "Команда и процессы"
+  },
+  "investment": {
+    "alt": "Современное здание в процессе строительства и подъёмный кран",
+    "label": "Инвестиции и решения"
+  },
+  "automation": {
+    "alt": "Технологическое оборудование и производственная линия",
+    "label": "Автоматизация"
+  },
+  "strategy": {
+    "alt": "Участники рабочей встречи сопоставляют расчёты и документы",
+    "label": "Стратегия и управление"
+  },
+  "costs": {
+    "alt": "Стеллажи с товарными запасами на складе",
+    "label": "Расходы и эффективность"
+  }
+});
+function articleVisualKey(article) {
+  const text=[article.slug,article.title,article.queryCluster,article.category].filter(Boolean).join(' ').toLowerCase();
+  // Specific intentions precede broad clusters so future monthly articles stay distinct.
+  if(/автоматизац|внедрени[ея] ии|automation/.test(text)) return 'automation';
+  if(/персонал|команд|производительност|фонд.{0,12}оплат|people/.test(text)) return 'people';
+  if(/антикризис|кризис|оздоровлен|strategy/.test(text)) return 'strategy';
+  if(/финансов.{0,8}модел|инвестици|нов.{0,8}проект|investment/.test(text)) return 'investment';
+  if(/отч[её]тност|управленческ.{0,8}уч[её]т|reporting/.test(text)) return 'reporting';
+  if(/дебитор|отсрочк|кассов|денег нет|денежн|cash-flow/.test(text)) return 'cash-flow';
+  if(/рентабельност.{0,12}клиент|клиентск.{0,8}портфел|отдел.{0,8}продаж|воронк|clients/.test(text)) return 'clients';
+  if(/диагностик|финансов.{0,8}анализ|diagnosis/.test(text)) return 'diagnosis';
+  if(/расход|затрат|издерж|cost-reduction|costs/.test(text)) return 'costs';
+  if(/прибыл|маржин|скидк|выручк|profit-growth|growth/.test(text)) return 'growth';
+  if(/стратег/.test(text)) return 'strategy';
+  return 'diagnosis';
+}
+function pathVisualKey(urlPath) {
+  const keys={
+    '/about':'strategy', '/products':'diagnosis', '/projects':'investment',
+    '/board':'people', '/methodology':'reporting', '/tools':'automation',
+    '/xray':'diagnosis', '/solutions/xray':'diagnosis', '/solutions/execution':'strategy',
+    '/solutions/operating-partner':'people', '/solutions/cash-flow':'cash-flow',
+    '/solutions/cost-reduction':'costs', '/solutions/profit-growth':'growth'
+  };
+  if(keys[urlPath]) return keys[urlPath];
+  if(/^\/projects\//.test(urlPath)) return {'sssr':'reporting','nfs':'strategy','fiton':'costs','bx':'automation'}[urlPath.split('/').pop()] || null;
+  return null;
+}
+function setPagePhoto(key) {
+  if(!editorialPhotos[key]) return;
+  window.BX_PAGE_IMAGE={src:'/images/editorial/'+key+'-1400.webp',alt:editorialPhotos[key].alt,width:1400,height:875};
+}
+function editorialPhoto(key, options={}) {
+  const photo=editorialPhotos[key] || editorialPhotos.diagnosis;
+  const safeKey=editorialPhotos[key]?key:'diagnosis';
+  const isCard=options.card===true;
+  const eager=options.eager===true;
+  const sizes=isCard?'(max-width: 760px) calc(100vw - 48px), (max-width: 1100px) 45vw, 390px':options.full?'(max-width: 1240px) calc(100vw - 40px), 1220px':'(max-width: 920px) calc(100vw - 40px), (max-width: 1240px) 44vw, 520px';
+  const tag=isCard?'span':'figure';
+  return '<'+tag+' class="bxPhoto '+(isCard?'bxPhoto--card':options.full?'bxPhoto--cover':'bxPhoto--feature')+'" data-bx-photo="'+safeKey+'" data-bx-reveal>'+
+    '<img src="/images/editorial/'+safeKey+(isCard?'-720.webp':'-1400.webp')+'" srcset="/images/editorial/'+safeKey+'-720.webp 720w, /images/editorial/'+safeKey+'-1400.webp 1400w" sizes="'+sizes+'" width="1400" height="875" alt="'+escapeHtml(photo.alt)+'" loading="'+(eager?'eager':'lazy')+'" decoding="async"'+(eager?' fetchpriority="high"':'')+'>'+
+    (options.caption?'<figcaption>'+escapeHtml(options.caption)+'</figcaption>':'')+'</'+tag+'>';
+}
+
+function articleCards(items){ return items.map(a => `<a class="panel articleCard articleCard--visual" href="/intelligence/${encodeURIComponent(a.slug)}">${editorialPhoto(articleVisualKey(a),{card:true})}<div class="articleCardContent"><div class="articleMeta"><span>${escapeHtml(a.category || 'Решения собственника')}</span><span>${a.kind === 'news' ? 'Новость с разбором' : 'Практический разбор'}</span></div><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.summary)}</p><div class="articleCardFoot"><time datetime="${escapeHtml(a.publishedAt)}">${escapeHtml(dateLabel(a.publishedAt))}</time><b>Читать разбор</b></div></div></a>`).join(''); }
 function latestArticles(){ const items=publicArticles().slice(0,3); return items.length ? `<section class="section"><div class="shell"><div class="sectionHead"><div><div class="eyebrow">АНАЛИТИКА ДЛЯ СОБСТВЕННИКА</div><h2>Вопрос. Данные. Следующий шаг.</h2></div><p class="sectionIntro">Разбираем расходы, прибыль и движение денег. В каждом материале — исходные данные, ограничения и вопросы для проверки в своей компании.</p></div><div class="articleGrid">${articleCards(items)}</div><div class="actions"><a class="btn ghost" href="/intelligence">Все материалы</a></div></div></section>` : ''; }
 
 const state = (label, cls='warn') => `<span class="state ${cls}">${label}</span>`;
@@ -16,14 +103,14 @@ const actions = (primaryHref='/company-check.html', primaryLabel='ПРОВЕРИ
     <a class="btn primary" href="${primaryHref}">${primaryLabel}</a>
     <a class="btn ghost" href="${secondaryHref}">${secondaryLabel}</a>
   </div>`;
-const pageHero = (section,title,lead,extra='') => `
-  <section class="pageHero shell">
-    <div class="crumb"><a href="/">BX</a> / ${section}</div>
-    <div class="eyebrow">${section}</div>
-    <h1>${title}</h1>
-    <p class="lead">${lead}</p>
-    ${extra}
-  </section>`;
+const pageHero = (section,title,lead,extra='') => {
+  const photoKey=section==='404'?null:pathVisualKey(path);
+  if(photoKey) setPagePhoto(photoKey);
+  const photo=photoKey?editorialPhoto(photoKey,{eager:true,caption:(path.startsWith('/projects/') || ['people','strategy','clients'].includes(photoKey))?'Тематическая иллюстрация':''}):'';
+  return '<section class="pageHero shell'+(photoKey?' pageHero--visual':'')+'">'+
+    '<div class="pageHeroCopy"><div class="crumb"><a href="/">BX</a> / '+section+'</div>'+
+    '<div class="eyebrow">'+section+'</div><h1>'+title+'</h1><p class="lead">'+lead+'</p>'+extra+'</div>'+photo+'</section>';
+};
 const scopeList = items => `<div class="projectScope">${items.map(x=>`<div><i></i><span>${x}</span></div>`).join('')}</div>`;
 
 const projects = [
@@ -80,6 +167,7 @@ function setMeta(title, description){
 }
 
 function home(){
+  setPagePhoto('strategy');
   setMeta('BX — система решений собственника','Диагностика бизнеса, независимая проверка гипотез и управляемое внедрение решений собственника.');
   app.innerHTML = `
     <section class="hero shell">
@@ -185,9 +273,9 @@ function home(){
     </section>
 
     <section class="section"><div class="shell"><div class="sectionHead"><div><div class="eyebrow">С ЧЕМ ПРИЙТИ</div><h2>Начните с задачи своего бизнеса.</h2></div><p class="sectionIntro">Работаем с компаниями разных отраслей. Глубина анализа, необходимые данные и состав специалистов зависят от конкретного вопроса.</p></div><div class="problemGrid">
-      <a class="panel problemCard" href="/solutions/cash-flow"><div class="eyebrow">ДЕНЬГИ</div><h3>Выручка есть, денег не хватает</h3><p>Проверить платежи, запасы, задолженность и причины кассовых разрывов.</p><span>Разобраться с денежным потоком</span></a>
-      <a class="panel problemCard" href="/solutions/cost-reduction"><div class="eyebrow">РАСХОДЫ</div><h3>Затраты растут быстрее результата</h3><p>Найти расходы для проверки и оценить последствия изменений.</p><span>Проверить расходы</span></a>
-      <a class="panel problemCard" href="/solutions/profit-growth"><div class="eyebrow">ПРИБЫЛЬ</div><h3>Продаж больше, прибыли меньше</h3><p>Разобрать цену, скидки, ассортимент и экономику направлений.</p><span>Разобраться с прибылью</span></a>
+      <a class="panel problemCard problemCard--visual" href="/solutions/cash-flow">${editorialPhoto('cash-flow',{card:true})}<div class="eyebrow">ДЕНЬГИ</div><h3>Выручка есть, денег не хватает</h3><p>Проверить платежи, запасы, задолженность и причины кассовых разрывов.</p><span>Разобраться с денежным потоком</span></a>
+      <a class="panel problemCard problemCard--visual" href="/solutions/cost-reduction">${editorialPhoto('costs',{card:true})}<div class="eyebrow">РАСХОДЫ</div><h3>Затраты растут быстрее результата</h3><p>Найти расходы для проверки и оценить последствия изменений.</p><span>Проверить расходы</span></a>
+      <a class="panel problemCard problemCard--visual" href="/solutions/profit-growth">${editorialPhoto('growth',{card:true})}<div class="eyebrow">ПРИБЫЛЬ</div><h3>Продаж больше, прибыли меньше</h3><p>Разобрать цену, скидки, ассортимент и экономику направлений.</p><span>Разобраться с прибылью</span></a>
     </div></div></section>
     ${latestArticles()}
 
@@ -341,6 +429,7 @@ function tools(){
 }
 
 function intelligence(){
+  setPagePhoto('reporting');
   setMeta('Аналитика BX — расходы, прибыль и решения собственника','Практические разборы о сокращении затрат, росте прибыли и движении денег. Источники, расчёты и ограничения каждого вывода.');
   const items=publicArticles();
   app.innerHTML = pageHero('АНАЛИТИКА','Вопросы бизнеса — с разбором по существу.','Расходы, прибыль, денежные разрывы и решения собственника. Материалы с источниками, примерами и понятным следующим шагом.') + `<section class="section noLine"><div class="shell"><div class="editorialNote"><b>Как устроена редакция BX</b><p>Мы проверяем актуальность источников и отделяем новости от практических разборов. Учебные расчёты обозначаем отдельно. Дата обновления меняется только при содержательном дополнении материала.</p></div><div class="articleGrid">${items.length ? articleCards(items) : '<div class="panel articleEmpty"><h2>Материалы временно недоступны</h2><p>Попробуйте открыть страницу позже или напишите свой вопрос редакции BX.</p><a class="btn ghost" href="/contact">Задать вопрос</a></div>'}</div></div></section>`;
@@ -349,10 +438,11 @@ function intelligence(){
 function articleDetail(slug){
   const article=publicArticles().find(a=>a.slug===slug);
   if(!article) return notFound();
+  setPagePhoto(articleVisualKey(article));
   setMeta(`${article.title} — BX`,article.summary || 'Практический разбор BX для собственника бизнеса.');
   const sourceRows=(Array.isArray(article.sources)?article.sources:[]).filter(s=>safeSourceUrl(s.url));
   const solutionHref=['/solutions/cash-flow','/solutions/cost-reduction','/solutions/profit-growth'].includes(article.relatedSolution) ? article.relatedSolution : '/contact';
-  app.innerHTML=`<article class="shell editorialArticle"><header class="editorialHeader"><div class="crumb"><a href="/">BX</a> / <a href="/intelligence">Аналитика</a></div><div class="eyebrow">${escapeHtml(article.category || 'Решения собственника')} · ${article.kind==='news'?'НОВОСТЬ С РАЗБОРОМ':'ПРАКТИЧЕСКИЙ РАЗБОР'}</div><h1>${escapeHtml(article.title)}</h1><p class="lead">${escapeHtml(article.summary)}</p><p class="articleAiNote">Материал подготовлен с применением ИИ; источники и ограничения указаны ниже.</p><div class="articleByline"><span>${escapeHtml(article.author || 'Редакция BX')}</span><span>Опубликовано: <time datetime="${escapeHtml(article.publishedAt)}">${escapeHtml(dateLabel(article.publishedAt))}</time></span>${article.updatedAt && Date.parse(article.updatedAt)>Date.parse(article.publishedAt)?`<span>Обновлено: <time datetime="${escapeHtml(article.updatedAt)}">${escapeHtml(dateLabel(article.updatedAt))}</time></span>`:''}</div></header><div class="editorialLayout"><div class="articleBody panel">${(Array.isArray(article.sections)?article.sections:[]).map(section=>`<section class="articleSection"><h2>${escapeHtml(section.heading)}</h2>${(Array.isArray(section.paragraphs)?section.paragraphs:[]).map(p=>`<p>${escapeHtml(p)}</p>`).join('')}${Array.isArray(section.bullets)&&section.bullets.length?`<ul>${section.bullets.map(p=>`<li>${escapeHtml(p)}</li>`).join('')}</ul>`:''}${section.table&&Array.isArray(section.table.headers)&&Array.isArray(section.table.rows)?`<div class="articleTableWrap" tabindex="0" role="region" aria-label="Таблица: ${escapeHtml(section.heading)}"><table><thead><tr>${section.table.headers.map(c=>`<th scope="col">${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${section.table.rows.map(row=>`<tr>${(Array.isArray(row)?row:[]).map(c=>`<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}</section>`).join('')}<section class="articleSection articleLimits"><h2>Границы вывода</h2><ul>${(Array.isArray(article.limitations)&&article.limitations.length?article.limitations:['Материал носит общий аналитический характер. Решение по конкретной компании требует проверки её данных и условий.']).map(p=>`<li>${escapeHtml(p)}</li>`).join('')}</ul></section><section class="articleSection articleSources"><h2>Источники и проверка</h2>${sourceRows.length?`<ol>${sourceRows.map(source=>`<li><a href="${escapeHtml(safeSourceUrl(source.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title || source.publisher || source.url)}</a>${source.publisher?`<span> · ${escapeHtml(source.publisher)}</span>`:''}${source.checkedAt?`<small>Проверено: ${escapeHtml(dateLabel(source.checkedAt))}</small>`:''}</li>`).join('')}</ol>`:'<p>Методический разбор редакции BX. Расчёты и допущения приведены в тексте.</p>'}</section></div><aside class="panel articleAside"><div class="eyebrow">ПРИМЕНИТЬ К СВОЕЙ КОМПАНИИ</div><h2>Сформулируйте один вопрос.</h2><p>Обсудим задачу, необходимые данные и границы работы. Условия разбора согласуем до начала проекта.</p><a class="btn primary" href="/contact">Обсудить задачу</a><a class="articleRelated" href="${solutionHref}">Как проходит работа</a><a class="articleRelated" href="/intelligence">Все материалы BX</a></aside></div></article>`;
+  app.innerHTML=`<article class="shell editorialArticle"><header class="editorialHeader"><div class="crumb"><a href="/">BX</a> / <a href="/intelligence">Аналитика</a></div><div class="eyebrow">${escapeHtml(article.category || 'Решения собственника')} · ${article.kind==='news'?'НОВОСТЬ С РАЗБОРОМ':'ПРАКТИЧЕСКИЙ РАЗБОР'}</div><h1>${escapeHtml(article.title)}</h1><p class="lead">${escapeHtml(article.summary)}</p><p class="articleAiNote">Материал подготовлен с применением ИИ; источники и ограничения указаны ниже.</p><div class="articleByline"><span>${escapeHtml(article.author || 'Редакция BX')}</span><span>Опубликовано: <time datetime="${escapeHtml(article.publishedAt)}">${escapeHtml(dateLabel(article.publishedAt))}</time></span>${article.updatedAt && Date.parse(article.updatedAt)>Date.parse(article.publishedAt)?`<span>Обновлено: <time datetime="${escapeHtml(article.updatedAt)}">${escapeHtml(dateLabel(article.updatedAt))}</time></span>`:''}</div></header>${editorialPhoto(articleVisualKey(article),{eager:true,full:true})}<div class="editorialLayout"><div class="articleBody panel">${(Array.isArray(article.sections)?article.sections:[]).map(section=>`<section class="articleSection"><h2>${escapeHtml(section.heading)}</h2>${(Array.isArray(section.paragraphs)?section.paragraphs:[]).map(p=>`<p>${escapeHtml(p)}</p>`).join('')}${Array.isArray(section.bullets)&&section.bullets.length?`<ul>${section.bullets.map(p=>`<li>${escapeHtml(p)}</li>`).join('')}</ul>`:''}${section.table&&Array.isArray(section.table.headers)&&Array.isArray(section.table.rows)?`<div class="articleTableWrap" tabindex="0" role="region" aria-label="Таблица: ${escapeHtml(section.heading)}"><table><thead><tr>${section.table.headers.map(c=>`<th scope="col">${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${section.table.rows.map(row=>`<tr>${(Array.isArray(row)?row:[]).map(c=>`<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}</section>`).join('')}<section class="articleSection articleLimits"><h2>Границы вывода</h2><ul>${(Array.isArray(article.limitations)&&article.limitations.length?article.limitations:['Материал носит общий аналитический характер. Решение по конкретной компании требует проверки её данных и условий.']).map(p=>`<li>${escapeHtml(p)}</li>`).join('')}</ul></section><section class="articleSection articleSources"><h2>Источники и проверка</h2>${sourceRows.length?`<ol>${sourceRows.map(source=>`<li><a href="${escapeHtml(safeSourceUrl(source.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title || source.publisher || source.url)}</a>${source.publisher?`<span> · ${escapeHtml(source.publisher)}</span>`:''}${source.checkedAt?`<small>Проверено: ${escapeHtml(dateLabel(source.checkedAt))}</small>`:''}</li>`).join('')}</ol>`:'<p>Методический разбор редакции BX. Расчёты и допущения приведены в тексте.</p>'}</section></div><aside class="panel articleAside"><div class="eyebrow">ПРИМЕНИТЬ К СВОЕЙ КОМПАНИИ</div><h2>Сформулируйте один вопрос.</h2><p>Обсудим задачу, необходимые данные и границы работы. Условия разбора согласуем до начала проекта.</p><a class="btn primary" href="/contact">Обсудить задачу</a><a class="articleRelated" href="${solutionHref}">Как проходит работа</a><a class="articleRelated" href="/intelligence">Все материалы BX</a></aside></div></article>`;
 }
 
 function privacy(){
