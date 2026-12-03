@@ -54,7 +54,7 @@ function renderPage(urlPath, options={}) {
   // Use the same first-party editorial image in the page and link previews.
   // The client picks it from a fixed local catalogue; provider URLs never enter the head.
   const pageImage=window.BX_PAGE_IMAGE;
-  const shareImage=status===200 && pageImage && /^\/images\/editorial\/[a-z0-9-]+\.webp$/.test(pageImage.src || '')
+  const shareImage=status===200 && pageImage && /^\/images\/business\/[a-z0-9-]+\.webp$/.test(pageImage.src || '')
     ? {url:origin+pageImage.src,alt:String(pageImage.alt || ''),width:1400,height:875}
     : null;
   const article=articles.find(a=>normalized==='/intelligence/'+a.slug);

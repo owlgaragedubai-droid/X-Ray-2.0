@@ -108,7 +108,7 @@
       const {capabilities}=await api('/api/market-capabilities');
       const providers=Array.isArray(capabilities)?capabilities:(capabilities.providers||[capabilities.apifns,capabilities.dgis].filter(Boolean));
       const available=providers.some(p=>['configured','ready','enabled'].includes(p.status)||p.enabled===true);
-      $('marketAvailability').textContent=available?'Доступные источники будут проверены при запуске. Каждый кандидат получит объяснение отбора.':'Автоматический источник подбора пока не подключён. В тестовой версии можно указать до пяти ИНН и проверить финансовую сопоставимость компаний.';
+      $('marketAvailability').textContent=available?'Доступные источники будут проверены при запуске. Каждый кандидат получит объяснение отбора.':'Автоматический источник подбора пока не подключён. Можно указать до пяти ИНН и проверить финансовую сопоставимость компаний.';
       if(capabilities.wordstat?.enabled){
         $('demandRegionField').hidden=false;
         try{

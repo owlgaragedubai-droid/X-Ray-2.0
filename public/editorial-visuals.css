@@ -1,13 +1,9 @@
 /* Editorial photography supplements the seven existing BX directions. */
-.bxPhoto{display:block;position:relative;min-width:0;margin:0;isolation:isolate;background:var(--surface-2);overflow:hidden;border-radius:var(--radius-sm)}
-.bxPhoto img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:16/10;filter:saturate(.88);transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .4s ease}
+.bxPhoto{display:block;position:relative;min-width:0;width:100%;max-width:100%;height:auto;margin:0 auto;aspect-ratio:16/10;isolation:isolate;background:var(--surface-2);overflow:hidden;border-radius:var(--radius-sm)}
+.bxPhoto img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform-origin:50% 50%;filter:saturate(.88);transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .4s ease}
 .bxPhoto::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:inherit}
-.bxPhoto figcaption{position:absolute;left:14px;bottom:14px;padding:7px 10px;max-width:calc(100% - 28px);font-size:12px;line-height:1.5;color:#fff;background:rgba(22,25,26,.76);border-radius:2px;letter-spacing:.015em}
-.bxPhoto--cover[data-bx-photo="reporting"] img{object-position:50% 40%}
-.bxPhoto--cover[data-bx-photo="people"] img{object-position:50% 58%}
 .bxPhoto--card{flex:none;aspect-ratio:16/10}
-.bxPhoto--feature{align-self:center;aspect-ratio:4/3;border-radius:var(--radius);width:100%}
-.bxPhoto--feature img{aspect-ratio:4/3}
+.bxPhoto--feature{align-self:center;justify-self:center;aspect-ratio:16/10;border-radius:var(--radius)}
 .pageHero.pageHero--visual{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr);align-items:center;gap:54px;padding-top:62px;padding-bottom:62px}
 .pageHeroCopy{min-width:0}
 .pageHero--visual h1{font-size:clamp(38px,4.2vw,62px);line-height:1.13;margin:20px 0 24px;overflow-wrap:normal}
@@ -21,11 +17,10 @@
 .articleCard--visual .articleMeta{align-items:flex-start}
 .articleCard--visual .articleCardFoot{margin-top:auto;padding-top:20px}
 .articleCard--visual .articleCardFoot b{flex:none}
-.problemCard--visual{min-width:0}
-.problemCard--visual>.bxPhoto{margin-bottom:26px;aspect-ratio:16/10}
+.problemGrid .problemCard.problemCard--visual{min-width:0;padding:26px;margin-left:0;margin-right:0}
+.problemCard--visual>.bxPhoto{margin:0 auto 26px;aspect-ratio:16/10}
 .problemCard--visual h3{margin-top:20px}
-.editorialArticle>.bxPhoto--cover{margin:32px 0 42px;aspect-ratio:2.55/1;border-radius:var(--radius);max-height:470px}
-.editorialArticle>.bxPhoto--cover img{aspect-ratio:2.55/1}
+.editorialArticle>.bxPhoto--cover{width:100%;max-width:1100px;height:auto;max-height:none;margin:32px auto 42px;aspect-ratio:2/1;border-radius:var(--radius)}
 /* The reading column stays quiet; the image separates the heading from the text. */
 html[data-theme="graphite"] .bxPhoto img,html[data-theme="midnight"] .bxPhoto img{filter:saturate(.75) brightness(.88)}
 html[data-theme="cobalt"] .bxPhoto{border-radius:0}
@@ -44,24 +39,23 @@ html[data-theme="signal"] .pageHero--visual h1{font-size:clamp(34px,3.9vw,56px);
 }
 @media(max-width:920px){
   .pageHero.pageHero--visual{grid-template-columns:minmax(0,1fr);gap:30px;padding-top:40px;padding-bottom:42px}
-  .pageHero--visual>.bxPhoto{aspect-ratio:2/1;max-height:380px}
-  .pageHero--visual>.bxPhoto img{aspect-ratio:2/1}
+  .pageHero--visual>.bxPhoto{max-width:760px;aspect-ratio:2/1}
   .pageHero--visual h1{max-width:800px;font-size:clamp(35px,5.4vw,55px)}
-  .problemCard--visual>.bxPhoto{max-height:300px;aspect-ratio:2/1}
-  .editorialArticle>.bxPhoto--cover{aspect-ratio:2/1;margin:28px 0 30px}
-  .editorialArticle>.bxPhoto--cover img{aspect-ratio:2/1}
+  .problemCard--visual>.bxPhoto{max-width:720px;aspect-ratio:2/1}
+  .editorialArticle>.bxPhoto--cover{margin:28px auto 30px}
 }
 @media(max-width:600px){
-  .pageHero--visual>.bxPhoto,.pageHero--visual>.bxPhoto img{aspect-ratio:16/10}
+  .pageHero--visual>.bxPhoto{aspect-ratio:16/10}
   .pageHero--visual h1{font-size:35px;line-height:1.16}
   html[data-theme="midnight"] .pageHero--visual h1,html[data-theme="signal"] .pageHero--visual h1{font-size:30px;line-height:1.26}
   .pageHero--visual .lead{font-size:17px}
   .pageHero--visual .actions .btn{font-size:13px}
   .articleCardContent{padding:23px}
   .articleCard--visual .articleCardFoot{flex-wrap:wrap;gap:9px 16px;font-size:13px}
-  .problemCard--visual>.bxPhoto{aspect-ratio:16/10;margin-bottom:22px}
-  .editorialArticle>.bxPhoto--cover,.editorialArticle>.bxPhoto--cover img{aspect-ratio:16/10}
+  .problemGrid .problemCard.problemCard--visual{padding:27px 0}
+  .problemCard--visual>.bxPhoto{aspect-ratio:16/10;margin:0 auto 22px}
+  .editorialArticle>.bxPhoto--cover{aspect-ratio:16/10}
 }
 /* Reveal uses a one-shot Web Animation; no CSS ever hides content without JS. */
 @media(prefers-reduced-motion:reduce){.bxPhoto img{transition:none!important;transform:none!important}.bxPhoto{animation:none!important}}
-@media print{.bxPhoto{break-inside:avoid}.bxPhoto img{filter:none;transform:none}.editorialArticle>.bxPhoto--cover{max-height:180px}}
+@media print{.bxPhoto{break-inside:avoid}.bxPhoto img{filter:none;transform:none}.editorialArticle>.bxPhoto--cover{max-width:360px}}

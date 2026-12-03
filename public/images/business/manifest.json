@@ -1,0 +1,348 @@
+{
+  "licenseUrl": "https://unsplash.com/license",
+  "checkedAt": "2026-12-03",
+  "crop": "center",
+  "rendering": "16:10 images, centered object-fit: cover; 2:1 crop checked visually",
+  "images": [
+    {
+      "key": "growth",
+      "filename": "growth-1400.webp",
+      "thumbnail": "growth-720.webp",
+      "alt": "Специалист обсуждает с коллегами графики продаж на большом экране",
+      "photoId": "d80Nf1ptTfY",
+      "photoUrl": "https://unsplash.com/photos/man-presenting-charts-on-a-large-screen-to-audience-d80Nf1ptTfY",
+      "author": "Vitaly Gariev",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "checkedAt": "2026-12-03",
+      "originalCdn": "https://images.unsplash.com/photo-1758691736483-5f600b509962",
+      "objectPosition": "50% 50%",
+      "variants": [
+        {
+          "filename": "growth-720.webp",
+          "width": 720,
+          "height": 450,
+          "bytes": 33928,
+          "format": "WEBP",
+          "sha256": "7292158027d6a2a4b3419870dffe7ea9bdfb2e9ede924e526a167f1df13c5a0b",
+          "downloadUrl": "https://images.unsplash.com/photo-1758691736483-5f600b509962?auto=format&fit=crop&crop=center&fm=webp&q=75&w=720&h=450"
+        },
+        {
+          "filename": "growth-1400.webp",
+          "width": 1400,
+          "height": 875,
+          "bytes": 70964,
+          "format": "WEBP",
+          "sha256": "3fbf7b00e4f315019fc32cfabc8b1ea1c5aca883553b5e8117ff9e86a9b97ea2",
+          "downloadUrl": "https://images.unsplash.com/photo-1758691736483-5f600b509962?auto=format&fit=crop&crop=center&fm=webp&q=72&w=1400&h=875"
+        }
+      ]
+    },
+    {
+      "key": "diagnosis",
+      "filename": "diagnosis-1400.webp",
+      "thumbnail": "diagnosis-720.webp",
+      "alt": "Трое коллег вместе изучают документ за столом",
+      "photoId": "CqKpj9LqvUM",
+      "photoUrl": "https://unsplash.com/photos/three-professionals-discussing-a-document-together-CqKpj9LqvUM",
+      "author": "Vitaly Gariev",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "checkedAt": "2026-12-03",
+      "originalCdn": "https://images.unsplash.com/photo-1758518727707-729d9bef1a16",
+      "objectPosition": "50% 50%",
+      "variants": [
+        {
+          "filename": "diagnosis-720.webp",
+          "width": 720,
+          "height": 450,
+          "bytes": 48700,
+          "format": "WEBP",
+          "sha256": "504478f2d3e79a28792b4102753bafdd2b6833455fdefdd6e9eac66a2069cdb2",
+          "downloadUrl": "https://images.unsplash.com/photo-1758518727707-729d9bef1a16?auto=format&fit=crop&crop=center&fm=webp&q=75&w=720&h=450"
+        },
+        {
+          "filename": "diagnosis-1400.webp",
+          "width": 1400,
+          "height": 875,
+          "bytes": 104528,
+          "format": "WEBP",
+          "sha256": "d60935516259269143bf556e89ffa4e996e046eb5b128ca2655a2c7766cb9d62",
+          "downloadUrl": "https://images.unsplash.com/photo-1758518727707-729d9bef1a16?auto=format&fit=crop&crop=center&fm=webp&q=72&w=1400&h=875"
+        }
+      ]
+    },
+    {
+      "key": "clients",
+      "filename": "clients-1400.webp",
+      "thumbnail": "clients-720.webp",
+      "alt": "Деловые партнёры обсуждают отчёт и диаграммы на ноутбуке",
+      "photoId": "OZnnv0FCA6Y",
+      "photoUrl": "https://unsplash.com/photos/two-businessmen-discussing-charts-on-a-laptop-OZnnv0FCA6Y",
+      "author": "Vitaly Gariev",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "checkedAt": "2026-12-03",
+      "originalCdn": "https://images.unsplash.com/photo-1758519289074-9de36003622b",
+      "objectPosition": "50% 50%",
+      "variants": [
+        {
+          "filename": "clients-720.webp",
+          "width": 720,
+          "height": 450,
+          "bytes": 49170,
+          "format": "WEBP",
+          "sha256": "51d8bb73e2585442639a048fc30472797f0ca6b291ace7dc350be0875ff36705",
+          "downloadUrl": "https://images.unsplash.com/photo-1758519289074-9de36003622b?auto=format&fit=crop&crop=center&fm=webp&q=75&w=720&h=450"
+        },
+        {
+          "filename": "clients-1400.webp",
+          "width": 1400,
+          "height": 875,
+          "bytes": 105922,
+          "format": "WEBP",
+          "sha256": "75da8520daec18fe335a22704f2f0ea7ae9f00cc1142c30cbf02686f3c96a1fc",
+          "downloadUrl": "https://images.unsplash.com/photo-1758519289074-9de36003622b?auto=format&fit=crop&crop=center&fm=webp&q=72&w=1400&h=875"
+        }
+      ]
+    },
+    {
+      "key": "reporting",
+      "filename": "reporting-1400.webp",
+      "thumbnail": "reporting-720.webp",
+      "alt": "Экран с графиками и показателями аналитической отчётности",
+      "photoId": "qwtCeJ5cLYs",
+      "photoUrl": "https://unsplash.com/photos/turned-on-monitoring-screen-qwtCeJ5cLYs",
+      "author": "Stephen Dawson",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "checkedAt": "2026-12-03",
+      "originalCdn": "https://images.unsplash.com/photo-1526628953301-3e589a6a8b74",
+      "objectPosition": "50% 50%",
+      "variants": [
+        {
+          "filename": "reporting-720.webp",
+          "width": 720,
+          "height": 450,
+          "bytes": 42458,
+          "format": "WEBP",
+          "sha256": "4a79ab61b6a836af52f6e10017bb25f15fbfd736a4e447b94cfd9eb93e8f55f2",
+          "downloadUrl": "https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?auto=format&fit=crop&crop=center&fm=webp&q=75&w=720&h=450"
+        },
+        {
+          "filename": "reporting-1400.webp",
+          "width": 1400,
+          "height": 875,
+          "bytes": 160758,
+          "format": "WEBP",
+          "sha256": "566ec0251726bd81ed27f876d519cda61988da98c117841c6ec52f72a8cecb98",
+          "downloadUrl": "https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?auto=format&fit=crop&crop=center&fm=webp&q=72&w=1400&h=875"
+        }
+      ]
+    },
+    {
+      "key": "cash-flow",
+      "filename": "cash-flow-1400.webp",
+      "thumbnail": "cash-flow-720.webp",
+      "alt": "Расчёт финансовых показателей на калькуляторе поверх печатного отчёта",
+      "photoId": "9VJu3QUgmdA",
+      "photoUrl": "https://unsplash.com/photos/a-person-holding-a-calculator-over-a-piece-of-paper-9VJu3QUgmdA",
+      "author": "Jakub Żerdzicki",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "checkedAt": "2026-12-03",
+      "originalCdn": "https://images.unsplash.com/photo-1710492341412-8b3aee7e70a6",
+      "objectPosition": "50% 50%",
+      "variants": [
+        {
+          "filename": "cash-flow-720.webp",
+          "width": 720,
+          "height": 450,
+          "bytes": 33482,
+          "format": "WEBP",
+          "sha256": "3abae3087d61e171c01c1649b7a3ca90049e5fbd7d9bdd7a24c586def5dac82b",
+          "downloadUrl": "https://images.unsplash.com/photo-1710492341412-8b3aee7e70a6?auto=format&fit=crop&crop=center&fm=webp&q=75&w=720&h=450"
+        },
+        {
+          "filename": "cash-flow-1400.webp",
+          "width": 1400,
+          "height": 875,
+          "bytes": 68282,
+          "format": "WEBP",
+          "sha256": "e24b6565983e30888757805a30aee4d52acbcc69c21f1ef5ab2b33259796c3f0",
+          "downloadUrl": "https://images.unsplash.com/photo-1710492341412-8b3aee7e70a6?auto=format&fit=crop&crop=center&fm=webp&q=72&w=1400&h=875"
+        }
+      ]
+    },
+    {
+      "key": "people",
+      "filename": "people-1400.webp",
+      "thumbnail": "people-720.webp",
+      "alt": "Команда сопоставляет диаграммы и обсуждает рабочий проект",
+      "photoId": "PSksbOVDhWk",
+      "photoUrl": "https://unsplash.com/photos/diverse-team-collaborating-on-a-project-in-an-office-PSksbOVDhWk",
+      "author": "Vitaly Gariev",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "checkedAt": "2026-12-03",
+      "originalCdn": "https://images.unsplash.com/photo-1758873269811-4e62e346b4b7",
+      "objectPosition": "50% 50%",
+      "variants": [
+        {
+          "filename": "people-720.webp",
+          "width": 720,
+          "height": 450,
+          "bytes": 66452,
+          "format": "WEBP",
+          "sha256": "e17e71fd9bb2829844b389629ebac58fb5c88d683406e4bd6107e33ea33fe854",
+          "downloadUrl": "https://images.unsplash.com/photo-1758873269811-4e62e346b4b7?auto=format&fit=crop&crop=center&fm=webp&q=75&w=720&h=450"
+        },
+        {
+          "filename": "people-1400.webp",
+          "width": 1400,
+          "height": 875,
+          "bytes": 146508,
+          "format": "WEBP",
+          "sha256": "9d0e21849f27c057834304e60bf5089beb5947cc7eb125cb3b8be353fe188210",
+          "downloadUrl": "https://images.unsplash.com/photo-1758873269811-4e62e346b4b7?auto=format&fit=crop&crop=center&fm=webp&q=72&w=1400&h=875"
+        }
+      ]
+    },
+    {
+      "key": "investment",
+      "filename": "investment-1400.webp",
+      "thumbnail": "investment-720.webp",
+      "alt": "Деловая встреча: обсуждение проекта с ноутбуком и документами",
+      "photoId": "VRT8k7BJ7wk",
+      "photoUrl": "https://unsplash.com/photos/business-people-collaborating-in-a-modern-office-meeting-VRT8k7BJ7wk",
+      "author": "Vitaly Gariev",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "checkedAt": "2026-12-03",
+      "originalCdn": "https://images.unsplash.com/photo-1758518729711-1cbacd55efdb",
+      "objectPosition": "50% 50%",
+      "variants": [
+        {
+          "filename": "investment-720.webp",
+          "width": 720,
+          "height": 450,
+          "bytes": 38890,
+          "format": "WEBP",
+          "sha256": "f837ba2f618753fbb1f2970f6f0f71c8b042d3b490a3f145b44ba29efc517f85",
+          "downloadUrl": "https://images.unsplash.com/photo-1758518729711-1cbacd55efdb?auto=format&fit=crop&crop=center&fm=webp&q=75&w=720&h=450"
+        },
+        {
+          "filename": "investment-1400.webp",
+          "width": 1400,
+          "height": 875,
+          "bytes": 76618,
+          "format": "WEBP",
+          "sha256": "2ebd6173a90aa81182a57e1c2f1fb8f97cafdc7cb1af23d5e18fbdb6814b9374",
+          "downloadUrl": "https://images.unsplash.com/photo-1758518729711-1cbacd55efdb?auto=format&fit=crop&crop=center&fm=webp&q=72&w=1400&h=875"
+        }
+      ]
+    },
+    {
+      "key": "automation",
+      "filename": "automation-1400.webp",
+      "thumbnail": "automation-720.webp",
+      "alt": "Ноутбук с панелью аналитики, графиками и таблицами показателей",
+      "photoId": "mcSDtbWXUZU",
+      "photoUrl": "https://unsplash.com/photos/turned-on-black-and-grey-laptop-computer-mcSDtbWXUZU",
+      "author": "Lukas Blazek",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "checkedAt": "2026-12-03",
+      "originalCdn": "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3",
+      "objectPosition": "50% 50%",
+      "variants": [
+        {
+          "filename": "automation-720.webp",
+          "width": 720,
+          "height": 450,
+          "bytes": 32714,
+          "format": "WEBP",
+          "sha256": "70fc75b85dae1bd42b55c7f91473727fec976f4659aae9142bf491da5cfd0f5c",
+          "downloadUrl": "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&crop=center&fm=webp&q=75&w=720&h=450"
+        },
+        {
+          "filename": "automation-1400.webp",
+          "width": 1400,
+          "height": 875,
+          "bytes": 74458,
+          "format": "WEBP",
+          "sha256": "072d106ee01fee53f7c2e17b7f78a08b5b8dfc0dc52abbdc58f1e216ed9a0fbd",
+          "downloadUrl": "https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&crop=center&fm=webp&q=72&w=1400&h=875"
+        }
+      ]
+    },
+    {
+      "key": "strategy",
+      "filename": "strategy-1400.webp",
+      "thumbnail": "strategy-720.webp",
+      "alt": "Совместное планирование за столом переговоров с ноутбуками и таблицей на экране",
+      "photoId": "3tCLyPBSQ5k",
+      "photoUrl": "https://unsplash.com/photos/business-meeting-with-people-around-a-conference-table-3tCLyPBSQ5k",
+      "author": "Beatriz Cattel",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "checkedAt": "2026-12-03",
+      "originalCdn": "https://images.unsplash.com/photo-1769740333462-9a63bfa914bc",
+      "objectPosition": "50% 50%",
+      "variants": [
+        {
+          "filename": "strategy-720.webp",
+          "width": 720,
+          "height": 450,
+          "bytes": 50244,
+          "format": "WEBP",
+          "sha256": "0120d642486c6a9fdf1760eb7e15fba1ac9a0c9bb404ce8d5c24175a4e64903c",
+          "downloadUrl": "https://images.unsplash.com/photo-1769740333462-9a63bfa914bc?auto=format&fit=crop&crop=center&fm=webp&q=75&w=720&h=450"
+        },
+        {
+          "filename": "strategy-1400.webp",
+          "width": 1400,
+          "height": 875,
+          "bytes": 124756,
+          "format": "WEBP",
+          "sha256": "d48de69b44f5c49df57e9bec025ce7bda778cdfd2b135611abf462d1997da30e",
+          "downloadUrl": "https://images.unsplash.com/photo-1769740333462-9a63bfa914bc?auto=format&fit=crop&crop=center&fm=webp&q=72&w=1400&h=875"
+        }
+      ]
+    },
+    {
+      "key": "costs",
+      "filename": "costs-1400.webp",
+      "thumbnail": "costs-720.webp",
+      "alt": "Руки специалиста за расчётом на настольном калькуляторе",
+      "photoId": "JhevWHCbVyw",
+      "photoUrl": "https://unsplash.com/photos/person-using-calculator-at-desk-with-coffee-mug-JhevWHCbVyw",
+      "author": "Towfiqu barbhuiya",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "checkedAt": "2026-12-03",
+      "originalCdn": "https://images.unsplash.com/photo-1626266061368-46a8f578ddd6",
+      "objectPosition": "50% 50%",
+      "variants": [
+        {
+          "filename": "costs-720.webp",
+          "width": 720,
+          "height": 450,
+          "bytes": 39330,
+          "format": "WEBP",
+          "sha256": "632824ada32825ef8c40a6f343d3113b692c3f383b118e56def72b5e91dcce6c",
+          "downloadUrl": "https://images.unsplash.com/photo-1626266061368-46a8f578ddd6?auto=format&fit=crop&crop=center&fm=webp&q=75&w=720&h=450"
+        },
+        {
+          "filename": "costs-1400.webp",
+          "width": 1400,
+          "height": 875,
+          "bytes": 81318,
+          "format": "WEBP",
+          "sha256": "a991f70e47bc37ee7eacebb4b9aab2b820482e73e86a2a7bd87cbff259a321ce",
+          "downloadUrl": "https://images.unsplash.com/photo-1626266061368-46a8f578ddd6?auto=format&fit=crop&crop=center&fm=webp&q=72&w=1400&h=875"
+        }
+      ]
+    }
+  ]
+}
