@@ -94,7 +94,7 @@ function home(){
         <div class="scanLine"></div>
         <div class="heroMarkTop"><strong>Бизнес становится понятным, когда видна связь решений с деньгами.</strong><span>BX / 2026</span></div>
         <div class="heroOrbit">
-          <div class="orbitCenter">РЕШЕНИЕ<br>СОБСТВЕННИКА</div>
+          <div class="orbitCenter"><span>РЕШЕНИЕ</span><span>СОБСТВЕННИКА</span></div>
           <span class="orbitNode o1">Финансы</span><span class="orbitNode o2">Продажи</span><span class="orbitNode o3">Операции</span><span class="orbitNode o4">Люди</span><span class="orbitNode o5">Рынок</span>
         </div>
         <div class="heroMarkBottom"><div><b>Данные</b><span>что действительно известно</span></div><div><b>Конфликт</b><span>где функции не согласны</span></div><div><b>Действие</b><span>что делать первым</span></div></div>
