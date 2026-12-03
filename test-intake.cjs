@@ -53,6 +53,7 @@ async function run() {
       pg: { Pool }, './lead-security': security,
       './lead-notifications': { createNotifier: () => ({ drain() {} }) },
       './traffic-analytics': { createTrafficAnalytics: () => ({ init:async()=>true, record:async()=>({ok:true}), report:async()=>({}) }) },
+      './source-analytics': { ...require('./source-analytics'), createSourceAnalytics: () => ({ init:async()=>true, record:async()=>({ok:true}), report:async()=>({}) }) },
       './research-jobs': { ...require('./research-jobs'), createResearchJobs: options => {
         const jobs=require('./research-jobs').createResearchJobs(options), submit=jobs.submit;
         jobs.submit=(...args)=>{ queuedResearch++; if(queueClosed) throw new Error('test queue full'); return submit(...args); };
@@ -76,25 +77,33 @@ async function run() {
       queueMicrotask(() => { if (body) req.emit('data', JSON.stringify(body)); req.emit('end'); });
     });
   }
-  for (const url of ['/api/leads', '/leads.html', '/leads.html/', '/crm-demo', '/demo/aluminstar', '/%6ceads.html', '/a/../leads.html', '//leads.html', '/analytics.html', '/analytics.html/', '/api/analytics', '/%61nalytics.html']) {
+  for (const url of ['/api/leads', '/leads.html', '/leads.html/', '/crm-demo', '/demo/aluminstar', '/%6ceads.html', '/a/../leads.html', '//leads.html', '/analytics.html', '/analytics.html/', '/api/analytics', '/%61nalytics.html', '/radar.html', '/radar', '/api/demand-radar']) {
     const response = await request(url);
     assert.equal(response.status, 401, url);
     assert.equal(JSON.stringify(response.body).includes('private@example.test'), false);
   }
   assert.equal((await request('/api/leads', 'GET', null, auth)).body.leads.length, 1);
+  const radarAlias=await request('/radar','GET',null,auth);
+  assert.equal(radarAlias.status,302);
+  assert.equal(radarAlias.headers.Location,'/radar.html');
   assert.equal((await request('/health')).status, 200);
   assert.equal((await request('/%zz')).status, 400);
   failReads = true;
   assert.equal((await request('/api/leads', 'GET', null, auth)).status, 503);
   failReads = false;
   assert.equal((await request('/api/leads', 'POST', { inn: '7813640377', note: 'test' })).status, 400);
-  const body = { inn: '7813640377', company: 'BX INTERNAL TEST', email: 'tester@example.test', note: 'A new question', submissionKey: crypto.randomUUID(), research: { private: 'forged' } };
+  const body = { inn: '7813640377', company: 'BX INTERNAL TEST', contactName:'Test Owner', consent:true, consentVersion:'2026-12-03', email: 'tester@example.test', note: 'A new question', submissionKey: crypto.randomUUID(), research: { private: 'forged' },attribution:{source:'yandex',medium:'organic',landingPath:'/intelligence/cash-flow',campaign:'private@example.test',inn:'7707083893'} };
+  assert.equal((await request('/api/leads','POST',{...body,consent:false})).status,400);
   const created = await request('/api/leads', 'POST', body);
   assert.equal(created.status, 201);
   assert.deepEqual(Object.keys(created.body).sort(), ['ok', 'requestId']);
   assert.equal(records.get(created.body.requestId).note, body.note);
   assert.equal(records.get(created.body.requestId).email, body.email);
   assert.equal(records.get(created.body.requestId).research, null);
+  assert.equal(records.get(created.body.requestId).attribution.source,'yandex');
+  assert.equal(records.get(created.body.requestId).attribution.campaign,'');
+  assert.equal(records.get(created.body.requestId).attribution.inn,undefined);
+  assert.equal(records.get(created.body.requestId).consent.version,'2026-12-03');
   assert.equal(records.get(oldLead.id).note, 'private note');
   const again = await request('/api/leads', 'POST', body);
   assert.equal(again.status, 200);
@@ -111,6 +120,12 @@ async function run() {
   assert.equal(savedWhileBusy.status,201,'A full research queue must not discard a saved contact');
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(queuedResearch,3);
+  const withoutInn=await request('/api/leads','POST',{...body,inn:'',company:'',submissionKey:crypto.randomUUID()});
+  assert.equal(withoutInn.status,201,'Owner can contact BX without an INN');
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(queuedResearch,3,'No empty-INN background research is scheduled');
+  assert.equal(records.get(withoutInn.body.requestId).company,'Обращение собственника');
+  assert.equal((await request('/api/leads','POST',{...body,inn:'wrong7813640377',submissionKey:crypto.randomUUID()})).status,400,'Do not silently remove invalid characters from INN');
   failWrites = true;
   assert.equal((await request('/api/leads', 'POST', { ...body, submissionKey: crypto.randomUUID() })).status, 503);
 

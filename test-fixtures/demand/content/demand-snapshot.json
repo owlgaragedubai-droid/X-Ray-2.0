@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-03-initial-source-check",
+  "generatedAt": "2026-12-03T08:50:38Z",
+  "intervalDays": 3,
+  "region": "RU",
+  "language": "ru",
+  "status": "unavailable",
+  "notes": [
+    "Стартовый сбор: проверены ограничения первичных источников. Свежая абсолютная частотность пока не получена.",
+    "Начальные темы — семантические гипотезы BX по задачам собственника, а не рейтинг популярности в поиске.",
+    "Покупка рекламы и платных источников не выполняется. Доступ к инструменту не означает, что статистика актуальна."
+  ],
+  "sources": [
+    {
+      "id": "yandex_wordstat_api",
+      "name": "Яндекс Wordstat API",
+      "kind": "frequency",
+      "status": "stale",
+      "url": "https://aistudio.yandex.ru/ru/docs/search-api/concepts/wordstat",
+      "checkedAt": "2026-12-03",
+      "latestDataAt": "2026-10-07",
+      "note": "В официальной документации указано отсутствие статистики после 7 октября 2026 года. Успешный ответ API нельзя считать свежим спросом."
+    },
+    {
+      "id": "yandex_wordstat_web",
+      "name": "Яндекс Wordstat, веб-версия",
+      "kind": "frequency",
+      "status": "not_connected",
+      "url": "https://wordstat.yandex.ru/",
+      "checkedAt": "2026-12-03",
+      "note": "Авторизованная выгрузка с периодом, регионом и типом соответствия не предоставлена. Доступность свежих данных веб-версии не подтверждена."
+    },
+    {
+      "id": "google_trends",
+      "name": "Google Trends",
+      "kind": "relative_index",
+      "status": "not_connected",
+      "url": "https://support.google.com/trends/answer/4365533?hl=ru",
+      "checkedAt": "2026-12-03",
+      "note": "Индекс показывает относительный интерес в конкретной выборке. Он не является числом запросов; подключённого доступа к API нет."
+    },
+    {
+      "id": "google_search_console",
+      "name": "Google Search Console",
+      "kind": "own_site_impressions",
+      "status": "not_connected",
+      "url": "https://developers.google.com/webmaster-tools/v1/searchanalytics/query",
+      "checkedAt": "2026-12-03",
+      "note": "Для подтверждённого сайта нужны доступ и выгрузка. Показы BX не характеризуют общий объём спроса в Google."
+    },
+    {
+      "id": "yandex_webmaster",
+      "name": "Яндекс Вебмастер",
+      "kind": "own_site_impressions",
+      "status": "not_connected",
+      "url": "https://yandex.ru/dev/webmaster/doc/ru/",
+      "checkedAt": "2026-12-03",
+      "note": "Доступ к подтверждённому сайту и статистике запросов пока не подтверждён."
+    },
+    {
+      "id": "bing_webmaster",
+      "name": "Bing Webmaster / Keyword Research",
+      "kind": "frequency",
+      "status": "not_connected",
+      "url": "https://learn.microsoft.com/en-us/bingwebmaster/getting-access",
+      "checkedAt": "2026-12-03",
+      "note": "Доступ к API и подтверждённому сайту пока не установлен. Показатели Bing нельзя переносить на Яндекс или общий рынок."
+    }
+  ],
+  "topics": [
+    {
+      "id": "cost-reduction",
+      "label": "Сокращение расходов организации",
+      "queries": [
+        "как сократить расходы организации",
+        "оптимизация затрат предприятия",
+        "снижение операционных расходов",
+        "сокращение расходов без потери качества"
+      ],
+      "intent": "owner_problem",
+      "businessFit": 3,
+      "observations": []
+    },
+    {
+      "id": "profit-growth",
+      "label": "Увеличение прибыли и проверка скидок",
+      "queries": [
+        "как увеличить прибыль компании",
+        "снижение маржинальности причины",
+        "как скидка влияет на прибыль",
+        "расчет точки безубыточности"
+      ],
+      "intent": "owner_problem",
+      "businessFit": 3,
+      "observations": []
+    },
+    {
+      "id": "cash-flow",
+      "label": "Деньги и кассовые разрывы",
+      "queries": [
+        "прибыль есть денег нет",
+        "причины кассового разрыва",
+        "как составить платежный календарь",
+        "управление дебиторской задолженностью"
+      ],
+      "intent": "owner_problem",
+      "businessFit": 3,
+      "observations": []
+    },
+    {
+      "id": "investment-check",
+      "label": "Проверка инвестиционного решения",
+      "queries": [
+        "как оценить инвестиционный проект",
+        "проверка финансовой модели бизнеса",
+        "как посчитать окупаемость проекта",
+        "риски открытия нового направления"
+      ],
+      "intent": "owner_problem",
+      "businessFit": 3,
+      "observations": []
+    },
+    {
+      "id": "business-processes",
+      "label": "Потери в процессах и производительность",
+      "queries": [
+        "как повысить производительность компании",
+        "снижение потерь в бизнес процессах",
+        "затраты на автоматизацию бизнеса",
+        "как оценить эффективность отдела"
+      ],
+      "intent": "owner_problem",
+      "businessFit": 2,
+      "observations": []
+    },
+    {
+      "id": "sector-questions",
+      "label": "Проверка отраслевых формулировок",
+      "queries": [
+        "как увеличить прибыль производства",
+        "как снизить расходы торговой компании",
+        "повышение прибыли компании услуг",
+        "как сократить издержки логистической компании"
+      ],
+      "intent": "owner_problem",
+      "businessFit": 2,
+      "observations": []
+    }
+  ],
+  "executionStatus": "source_availability_checked"
+}

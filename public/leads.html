@@ -66,6 +66,9 @@ function renderDetail(){
   <div class="row"><span>Этап</span><b>${esc(selected.stage||'Новая заявка')}</b></div>
   <div class="row"><span>Приоритет</span><b>${esc(selected.qualification||'Не определён')}</b></div>
   <div class="row"><span>Источник</span><b>${esc(selected.source||'Сайт BX')}</b></div>
+  <div class="row"><span>Канал обращения</span><b>${esc(selected.attribution?selected.attribution.source+' / '+selected.attribution.medium:'Ранее не измерялся')}</b></div>
+  <div class="row"><span>Первая страница</span><b>${esc(selected.attribution?.landingPath||'Не определена')}</b></div>
+  <div class="row"><span>Метка материала</span><b>${esc(selected.attribution?.campaign||'Без метки')}</b></div>
   <div class="row"><span>Запрос</span><b>${esc(selected.request||'Предварительный анализ')}</b></div>
   <div class="row"><span>Контактное лицо</span><b>${esc(selected.contactName||'Не указано')}</b></div>
   <div class="row"><span>Роль</span><b>${esc(selected.contactRole||'Не указана')}</b></div>

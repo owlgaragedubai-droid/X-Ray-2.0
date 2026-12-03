@@ -1,6 +1,6 @@
 # Website intake
 
-Public `POST /api/leads` requires a valid INN, a question, and an email or phone. Each submission has its own receipt; UUID submission keys make unchanged retries idempotent. The endpoint returns only a receipt, never a client record. New requests must be committed to PostgreSQL before success is reported.
+Public `POST /api/leads` requires a question, an email or phone, and explicit consent (`consent: true`, `consentVersion: "2026-12-03"`). INN is optional; when supplied it must be valid. A request without an INN does not trigger company research. Each submission has its own receipt; UUID submission keys make unchanged retries idempotent. The endpoint returns only a receipt, never a client record. New requests must be committed to PostgreSQL before success is reported.
 
 `/leads.html`, `/leads`, `/crm-demo`, `/demo/aluminstar`, `/analytics.html`, `/api/analytics` and lead-reading APIs require HTTPS Basic authentication. Configure `BX_ADMIN_USER` and `BX_ADMIN_PASSWORD` (at least 20 characters) in Render secrets. Missing credentials deny all access. Do not put credentials in this repository or URLs.
 
@@ -33,3 +33,13 @@ Use `/company-check.html?bx_test=1` for owner testing. The test marker persists 
 Daily aggregates and first-measurement time are stored in the existing PostgreSQL database, using Moscow dates. No historical visits are backfilled. If storage is unavailable, the panel explicitly reports temporary memory and its reduced coverage. Current-day numbers are partial. There is no new external analytics subscription.
 
 Validation for this release: `node --test test-company-intel.cjs test-market-intel.cjs test-research-jobs.cjs test-traffic.cjs`, `node test-intake.cjs`, and `node test-work-mail.cjs`. External providers are mocked in these tests. Browser QA must also verify the partial-data state and report-to-contact transfer without sending a real message.
+
+## Organic search and editorial radar — 3 December 2026
+
+`/intelligence` and its articles, the three owner-problem pages in `/solutions/`, and `/privacy` now return full server-rendered HTML. Article dates, canonical URLs, social metadata, structured data, sitemap and RSS reflect approved content. Unknown public routes return HTTP 404. Demonstration pages are not search landing pages. Requests on the alternate public Render hostname redirect to the canonical domain; private and API paths retain their existing handling.
+
+`/radar`, `/radar.html` and `/api/demand-radar` use the same administrator authentication as the lead panel. The panel separates measured demand from editorial hypotheses and shows the latest source check and saved schedule. `content/automation.json` records the configured cadence, not proof that a future run has completed. `ORGANIC-RADAR.md` specifies research, validation and publication. Source availability and missing measurements must remain explicit.
+
+The form records consent purpose, version and server time. Its attribution is a browser-reported category, approved landing path and bounded campaign label, not verified visitor identity. Daily source counters store categories only, without raw referrer, query string or client contact. Attribution can be absent or blocked. Lead records remain private. The privacy page describes current processing; full legal entity and regulatory review remain separate work for the owner's lawyers.
+
+Validation also includes `node --test test-demand-engine.cjs test-source-analytics.cjs`. Test inquiries must use simulated dependencies; do not generate live mail merely to check a page release.

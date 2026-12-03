@@ -10,11 +10,16 @@ const { enrichCompany, isValidInn } = require('./company-intel');
 const { enrichMarket, getMarketCapabilities, fetchMarketRegions } = require('./market-intel');
 const { createResearchJobs, ResearchError } = require('./research-jobs');
 const { createTrafficAnalytics } = require('./traffic-analytics');
+const { createSourceAnalytics, cleanAttribution } = require('./source-analytics');
+const { loadContent, buildPublicSnapshot } = require('./demand-engine');
+const { renderPage, sitemapPaths, approvedArticles } = require('./site-pages');
 
 const publicDir = path.join(__dirname, 'public');
 const dataDir = path.join(__dirname, 'data');
 const leadsFile = path.join(dataDir, 'leads.json');
 const port = process.env.PORT || 10000;
+const siteOrigin = 'https://bx-ray.com';
+const editorial = loadContent(__dirname);
 
 const mime = {
   '.html':'text/html; charset=utf-8',
@@ -41,8 +46,10 @@ let databaseReady=false;
 const notifier=createNotifier(pool);
 const workMail=createMailGateway(pool);
 const researchJobs=createResearchJobs({enrichCompany,enrichMarket,isValidInn});
-const traffic=createTrafficAnalytics(pool);
+const traffic=createTrafficAnalytics(pool,{allowedPaths:[...editorial.articles.map(a=>'/intelligence/'+a.slug),'/privacy','/solutions/cash-flow','/solutions/cost-reduction','/solutions/profit-growth']});
 traffic.init().catch(()=>console.error('Analytics storage not ready'));
+const sourceAnalytics=createSourceAnalytics(pool);
+sourceAnalytics.init().catch(()=>console.error('Source analytics storage not ready'));
 const trafficBudgets=new Map();
 let trafficGlobal={minute:0,count:0};
 const notificationTimer=setInterval(()=>{ if(databaseReady) notifier.drain(); },30000);
@@ -225,6 +232,17 @@ function scoreLead(research,fit=70){
 }
 
 async function api(req,res,urlPath){
+  if(urlPath==='/api/intelligence' && req.method==='GET'){
+    const articles=approvedArticles(editorial.articles);
+    const slug=new URL(req.url,'http://localhost').searchParams.get('slug');
+    if(slug){const article=articles.find(a=>a.slug===slug);return json(res,article?200:404,article?{ok:true,article}:{ok:false,error:'Материал не найден.'});}
+    return json(res,200,{ok:true,articles:articles.map(({sections,sources,limitations,...card})=>card)});
+  }
+  if(urlPath==='/api/demand-radar' && req.method==='GET'){
+    let automation = null;
+    try { automation = JSON.parse(fs.readFileSync(path.join(__dirname,'content','automation.json'),'utf8')); } catch (_) {}
+    return json(res,200,{ok:true,report:buildPublicSnapshot(editorial.snapshot),automation,articleCount:editorial.articles.length,validationErrors:editorial.errors});
+  }
   if(urlPath==='/api/market-capabilities' && req.method==='GET'){
     return json(res,200,{ok:true,capabilities:getMarketCapabilities()});
   }
@@ -254,6 +272,7 @@ async function api(req,res,urlPath){
       // imply that every remaining browser event is a unique human.
       if(/bot|spider|crawler|headless|uptime|healthcheck/i.test(req.headers['user-agent']||'')) return json(res,202,{ok:true,status:'ignored'});
       const result=await traffic.record(body);
+      if(result.ok && !result.duplicate) await sourceAnalytics.record(body);
       return json(res,result.ok?202:400,result);
     }catch(e){ return json(res,400,{ok:false,error:'Некорректное событие.'}); }
   }
@@ -261,6 +280,7 @@ async function api(req,res,urlPath){
     try{
       const u=new URL(req.url,'http://localhost');
       const report=await traffic.report({days:Math.min(90,Math.max(1,Number(u.searchParams.get('days'))||7)),includeTests:u.searchParams.get('includeTests')==='1'||u.searchParams.get('tests')==='1'});
+      report.sources=await sourceAnalytics.report({days:Number(u.searchParams.get('days'))||7,includeTests:u.searchParams.get('includeTests')==='1'||u.searchParams.get('tests')==='1'});
       return json(res,200,{ok:true,report});
     }catch(e){ return json(res,503,{ok:false,error:'Аналитика временно недоступна.'}); }
   }
@@ -297,14 +317,14 @@ async function api(req,res,urlPath){
   }
 
   if(urlPath==='/api/leads' && req.method==='POST'){
-    if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||'')) return json(res,415,{ok:false,error:'Отправьте заявку через форму сайта.'});
+    if(!requireJson(req,res)) return;
     let body, fields;
     try {
       body=await readBody(req);
       fields=intakeFields(body);
     } catch(e) { return json(res,400,{ok:false,error:e.message==='payload too large'?'Слишком большой запрос.':e.message}); }
-    const inn=String(body.inn||'').replace(/\D/g,'');
-    if(!isValidInn(inn)) return json(res,400,{ok:false,error:'Укажите корректный ИНН.'});
+    const inn=String(body.inn||'').trim();
+    if(inn && !isValidInn(inn)) return json(res,400,{ok:false,error:'Проверьте ИНН или оставьте поле пустым.'});
     if(!pool || (!databaseReady && !await initDb())) return json(res,503,{ok:false,error:'Приём обращений временно недоступен. Попробуйте позднее.'});
     try {
       // Each submission is a separate request. An INN is public and cannot identify a person.
@@ -312,11 +332,13 @@ async function api(req,res,urlPath){
       const now=new Date().toISOString();
       const submissionKey=typeof body.submissionKey==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.submissionKey)?body.submissionKey.toLowerCase():randomUUID();
       const submissionHash=createHash('sha256').update(JSON.stringify({inn,...fields})).digest('hex');
-      const linkedReport=researchJobs.getForLead(body.reportId,inn);
+      const linkedReport=inn?researchJobs.getForLead(body.reportId,inn):null;
       const lead={
         id:'BX-'+submissionKey, ...fields, inn, submissionHash,
-        company:fields.company||('Компания '+inn), legalName:'',
+        company:fields.company||(inn?'Компания '+inn:'Обращение собственника'), legalName:'',
         source:'Форма сайта BX', sourceType:'Сайт', demo:false,
+        attribution:cleanAttribution(body.attribution),
+        consent:{purpose:'Ответ на обращение и предварительное обсуждение задачи',version:'2026-12-03',acceptedAt:now},
         stage:'Новая заявка', qualification:'Требует проверки', leadScore:0,
         createdAt:now, updatedAt:now, research:linkedReport?.research||null,
         marketResearch:linkedReport?.market||null,
@@ -335,10 +357,11 @@ async function api(req,res,urlPath){
       // Public callers receive only the receipt for their own submission.
       json(res,201,{ok:true,requestId:lead.id});
       traffic.record({event:'lead_created',path:'/contact',is_test:body.is_test===true,token:lead.id},{trusted:true}).catch(()=>{});
+      sourceAnalytics.record({event:'lead_created',path:'/contact',is_test:body.is_test===true,attribution:lead.attribution}).catch(()=>{});
       notifier.drain();
       // Saving the contact succeeds even when the public research budget is
       // exhausted. Background enrichment shares the same bounded queue.
-      Promise.resolve().then(()=>researchJobs.submit({kind:'company',inn},researchJobs.clientKey(req)))
+      if(inn) Promise.resolve().then(()=>researchJobs.submit({kind:'company',inn},researchJobs.clientKey(req)))
       .then(job=>researchJobs.waitFor(job.id)).then(async ({research})=>{
         await pool.query("UPDATE bx_leads SET payload=jsonb_set(payload,'{research}',$2::jsonb), updated_at=NOW() WHERE id=$1",[lead.id,JSON.stringify(research)]);
       }).catch(()=>console.error('Lead research deferred'));
@@ -366,11 +389,42 @@ http.createServer(async (req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','same-origin');
   if(protectedPath(urlPath,req.method)) res.setHeader('X-Robots-Tag','noindex, nofollow');
-  if(urlPath==='/health') return json(res,200,{ok:true,service:'business-xray',version:'v4.2-market-pilot',storage:databaseReady?'PostgreSQL':'fallback'});
+  if(urlPath==='/health') return json(res,200,{ok:true,service:'business-xray',version:'v4.3-organic-radar',storage:databaseReady?'PostgreSQL':'fallback'});
   if(urlPath.startsWith('/api/')){
     const handled=await api(req,res,urlPath);
     if(handled!==false) return;
     return json(res,404,{ok:false,error:'Маршрут не найден.'});
+  }
+  if(urlPath==='/radar'){
+    res.writeHead(302,{'Location':'/radar.html','Cache-Control':'no-store'});return res.end();
+  }
+
+  const isPublicRead = (req.method==='GET'||req.method==='HEAD') && !protectedPath(urlPath,req.method);
+  const hostname=String(req.headers.host||'').split(':')[0].toLowerCase();
+  if(isPublicRead && (hostname==='business-xray-staging-2.onrender.com'||hostname==='www.bx-ray.com')){
+    res.writeHead(308,{'Location':siteOrigin+(req.url||'/'),'Cache-Control':'public, max-age=3600'});return res.end();
+  }
+  if(isPublicRead && (urlPath==='/index.html'||urlPath==='/solutions/xray'||(decoded.length>1&&/\/$/.test(decoded)))){
+    const suffix=(req.url||'').includes('?')?'?'+(req.url||'').split('?').slice(1).join('?'):'';
+    res.writeHead(308,{'Location':(urlPath==='/index.html'?'/':urlPath==='/solutions/xray'?'/xray':urlPath)+suffix});return res.end();
+  }
+  if(urlPath==='/robots.txt'){
+    res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=300'});
+    return res.end('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /leads\nDisallow: /analytics\nDisallow: /radar\nDisallow: /crm-demo\nDisallow: /demo/\nDisallow: /portal-demo\nSitemap: '+siteOrigin+'/sitemap.xml\n');
+  }
+  const xml=s=>String(s||'').replace(/[<>&\"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','\"':'&quot;',"'":'&apos;'}[c]));
+  if(urlPath==='/sitemap.xml'){
+    const paths=[...sitemapPaths(editorial.articles).filter(p=>(typeof p==='string'?p:p.path)!=='/solutions/xray'),'/company-check.html'];
+    res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=300'});
+    return res.end('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(item=>{
+      const p=typeof item==='string'?item:item.path;
+      const article=editorial.articles.find(a=>'/intelligence/'+a.slug===p);
+      return '<url><loc>'+xml(siteOrigin+p)+'</loc>'+(article?'<lastmod>'+xml(article.updatedAt||article.publishedAt)+'</lastmod>':'')+'</url>';
+    }).join('')+'</urlset>');
+  }
+  if(urlPath==='/feed.xml'){
+    res.writeHead(200,{'Content-Type':'application/rss+xml; charset=utf-8','Cache-Control':'public, max-age=300'});
+    return res.end('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>BX — разборы и новости бизнеса</title><link>'+siteOrigin+'/intelligence</link><description>Прибыль, расходы, денежный поток и решения собственника. Источники и ограничения — в каждом материале.</description><language>ru</language>'+editorial.articles.map(a=>'<item><title>'+xml(a.title)+'</title><link>'+xml(siteOrigin+'/intelligence/'+a.slug)+'</link><guid isPermaLink="true">'+xml(siteOrigin+'/intelligence/'+a.slug)+'</guid><description>'+xml(a.summary)+'</description><pubDate>'+new Date(a.publishedAt).toUTCString()+'</pubDate></item>').join('')+'</channel></rss>');
   }
 
   const requested=path.resolve(publicDir,'.'+urlPath);
@@ -381,12 +435,21 @@ http.createServer(async (req,res)=>{
     res.writeHead(200,{'Content-Type':mime[ext]||'application/octet-stream','Cache-Control':ext==='.html'?'no-store':'public, max-age=120'});
     return fs.createReadStream(requested).pipe(res);
   }
-  const index=path.join(publicDir,'index.html');
-  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
-  fs.createReadStream(index).pipe(res);
+  const page=renderPage(urlPath,{articles:editorial.articles,siteOrigin});
+  if(page){
+    if(page.status===404) res.setHeader('X-Robots-Tag','noindex');
+    res.writeHead(page.status,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+    return res.end(req.method==='HEAD'?'':page.html);
+  }
+  if(protectedPath(urlPath,req.method)||urlPath==='/portal-demo'){
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow'});
+    return fs.createReadStream(path.join(publicDir,'index.html')).pipe(res);
+  }
+  res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex'});
+  res.end('Страница не найдена.');
   } catch(e) {
     if(!res.headersSent) return json(res,500,{ok:false,error:'Запрос временно недоступен.'});
     res.end();
   }
-}).listen(port,'0.0.0.0',()=>console.log('Business X-Ray v4.2 listening on',port));
+}).listen(port,'0.0.0.0',()=>console.log('Business X-Ray v4.3 listening on',port));
 

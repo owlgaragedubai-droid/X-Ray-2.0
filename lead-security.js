@@ -6,7 +6,8 @@ function protectedPath(urlPath, method) {
   if (p === '/api/leads' && method === 'POST') return false;
   return p === '/leads' || p === '/leads.html' || p === '/crm-demo' ||
     p === '/demo/aluminstar' || p === '/api/leads' || p.startsWith('/api/leads/') ||
-    p === '/analytics' || p === '/analytics.html' || p === '/api/analytics';
+    p === '/analytics' || p === '/analytics.html' || p === '/api/analytics' ||
+    p === '/radar' || p === '/radar.html' || p === '/api/demand-radar';
 }
 
 function isAdmin(req, env = process.env) {
@@ -38,6 +39,7 @@ function cleanText(value, max, multiline = false) {
 
 function intakeFields(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Проверьте данные заявки.');
+  if(body.consent!==true || body.consentVersion!=='2026-12-03') throw new Error('Подтвердите согласие на обработку данных для ответа на обращение.');
   const email = cleanText(body.email, 254);
   const phone = cleanText(body.phone, 40);
   if (email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) throw new Error('Проверьте адрес электронной почты.');

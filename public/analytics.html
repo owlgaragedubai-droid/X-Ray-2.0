@@ -21,7 +21,7 @@
   </style>
 </head>
 <body>
-<header class="nav"><div class="shell navin"><a class="brand" href="/"><span>BX</span></a><nav class="analyticsNav" aria-label="Внутренняя навигация"><a href="/leads.html">Обращения</a><a href="/company-check.html?bx_test=1">Тестировать анализ</a><a href="/">На сайт</a></nav></div></header>
+<header class="nav"><div class="shell navin"><a class="brand" href="/"><span>BX</span></a><nav class="analyticsNav" aria-label="Внутренняя навигация"><a href="/leads.html">Обращения</a><a href="/radar.html">Поисковые темы</a><a href="/">На сайт</a></nav></div></header>
 <main class="analyticsShell">
   <div class="analyticsHeader"><div><div class="eyebrow">Внутренняя аналитика</div><h1>От посещения к задаче</h1><p>Просмотры страниц, работа с анализом компаний и обращения за экспертным разбором. Все дни — по московскому времени.</p></div></div>
   <div class="analyticsControls">
@@ -33,6 +33,7 @@
   <div id="results" hidden>
     <p class="analyticsMeta" id="meta"></p>
     <div class="analyticsKpis" id="kpis"></div>
+    <section class="panel analyticsPanel"><h2>Источники обращений</h2><p id="sourceNote">Источник перехода определяется приблизительно и учитывается с момента подключения.</p><div class="analyticsTableWrap"><table class="analyticsTable"><thead><tr><th>Источник / канал</th><th>Просмотры</th><th>Сеансы вкладок</th><th>К разбору</th><th>Заявки</th></tr></thead><tbody id="sources"></tbody></table></div></section>
     <section class="panel analyticsPanel"><h2>Активность по дням</h2><p>В период включены сегодняшние незавершённые сутки. Прочерк означает, что измерение ещё не было подключено.</p><div class="analyticsTableWrap"><table class="analyticsTable"><thead><tr><th>Дата</th><th>Просмотры</th><th>Сеансы вкладок</th><th>Анализ начат</th><th>Результаты</th><th>Заявки</th></tr></thead><tbody id="daily"></tbody></table></div></section>
     <div class="analyticsTwo">
       <section class="panel analyticsPanel"><h2>Действия на сайте</h2><p>Количество событий, а не количество уникальных людей. Повторный запуск анализа учитывается отдельно.</p><div id="events" class="analyticsEvents"></div></section>
@@ -40,7 +41,7 @@
     </div>
     <section class="panel analyticsPanel"><h2>Страницы</h2><p>Сохраняются только разрешённые адреса страниц без параметров, ИНН и контактных данных.</p><div class="analyticsTableWrap"><table class="analyticsTable"><thead><tr><th>Страница</th><th>Просмотры</th><th>Анализ начат</th><th>К экспертному разбору</th><th>Заявки</th></tr></thead><tbody id="paths"></tbody></table></div></section>
   </div>
-  <p class="analyticsFoot">Для собственных проверок открой страницу с параметром <code>?bx_test=1</code>. Тестовый режим сохранится в этой вкладке. Параметр <code>?bx_test=0</code> его выключит. Статистика до подключения счётчика не восстанавливается. Уникальные люди и источники переходов этим счётчиком не определяются.</p>
+  <p class="analyticsFoot">Для собственных проверок открой страницу с параметром <code>?bx_test=1</code>. Тестовый режим сохранится в этой вкладке. Параметр <code>?bx_test=0</code> его выключит. Статистика до подключения счётчика не восстанавливается. Уникальные люди не определяются. Канал — разрешённая метка или категория источника; полные адреса переходов и поисковые фразы не записываются.</p>
 </main>
 <script>
 (function () {
@@ -72,6 +73,12 @@
   }
   function render(report){
     var t=report.totals;
+    var sources=report.sources||{};
+    document.getElementById('sourceNote').textContent=(sources.note||'Источник ранее не измерялся.')+(sources.measuredSince?' Начало измерения: '+date(sources.measuredSince)+' МСК.':'')+(sources.droppedEvents?' Не записано событий в текущем процессе: '+sources.droppedEvents+'.':'');
+    var sourceRows={};
+    (sources.rows||[]).forEach(function(r){var key=r.source+' / '+r.medium;if(!sourceRows[key])sourceRows[key]={page_view:0,session_start:0,expert_click:0,lead_created:0};if(Object.prototype.hasOwnProperty.call(sourceRows[key],r.event))sourceRows[key][r.event]+=Number(r.count)||0;});
+    var sourceNames={yandex:'Яндекс',google:'Google',bing:'Bing',vk:'ВКонтакте',partner:'Партнёр',email:'Почта',direct:'Прямой / источник скрыт',other:'Другой сайт',unknown:'Не определён',organic:'поиск',referral:'переход',social:'соцсеть',campaign:'метка',email:'почта'};
+    document.getElementById('sources').innerHTML=Object.keys(sourceRows).length?Object.keys(sourceRows).map(function(key){var r=sourceRows[key];var names=key.split(' / ').map(function(x){return sourceNames[x]||x;});return '<tr><td>'+esc(names.join(' / '))+'</td><td>'+fmt(r.page_view)+'</td><td>'+fmt(r.session_start)+'</td><td>'+fmt(r.expert_click)+'</td><td>'+fmt(r.lead_created)+'</td></tr>';}).join(''):'<tr><td colspan="5" class="analyticsEmpty">'+(sources.status==='available'?'Пока нет событий с данными источника.':'Источники сейчас недоступны; это не нулевая посещаемость.')+'</td></tr>';
     var stored=report.storage==='postgres';
     notice.className='analyticsNotice'+(!stored||!report.completePeriod?' warning':'');
     notice.innerHTML='<b>'+(stored?'Измерение подключено '+esc(date(report.measuredSince)):'Показана временная статистика')+'</b><p>'+(stored?(report.completePeriod?'Данные доступны за выбранный период. Сегодняшние сутки ещё не завершены.':'История за выбранный период неполная. Дата начала и ограничения указаны в этой панели.'):'События хранятся только в памяти текущего процесса. Полной истории за неделю здесь нет.')+'</p>';

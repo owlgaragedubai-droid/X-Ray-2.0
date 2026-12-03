@@ -1,11 +1,19 @@
 const app = document.getElementById('app');
-const path = location.pathname.replace(/\/$/,'') || '/';
+const path = location.pathname.replace(/\/+$/,'') || '/';
+const serverRender = window.BX_SERVER_RENDER === true;
+const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeSlug = value => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(value || '')) && String(value).length <= 120;
+const safeSourceUrl = value => { try { const u = new URL(value); return /^https?:$/.test(u.protocol) && !u.username && !u.password ? u.href : ''; } catch(e) { return ''; } };
+const publicArticles = () => (Array.isArray(window.BX_ARTICLES) ? window.BX_ARTICLES : []).filter(a => a && safeSlug(a.slug) && a.review?.status === 'approved' && a.title && a.publishedAt && Number.isFinite(Date.parse(a.publishedAt)) && Date.parse(a.publishedAt) <= Date.now()).sort((a,b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+const dateLabel = value => Number.isFinite(Date.parse(value)) ? new Intl.DateTimeFormat('ru-RU',{year:'numeric',month:'long',day:'numeric',timeZone:'Europe/Moscow'}).format(new Date(value)) : '';
+function articleCards(items){ return items.map(a => `<a class="panel articleCard" href="/intelligence/${encodeURIComponent(a.slug)}"><div class="articleMeta"><span>${escapeHtml(a.category || 'Решения собственника')}</span><span>${a.kind === 'news' ? 'Новость с разбором' : 'Практический разбор'}</span></div><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(a.summary)}</p><div class="articleCardFoot"><time datetime="${escapeHtml(a.publishedAt)}">${escapeHtml(dateLabel(a.publishedAt))}</time><b>Читать разбор</b></div></a>`).join(''); }
+function latestArticles(){ const items=publicArticles().slice(0,3); return items.length ? `<section class="section"><div class="shell"><div class="sectionHead"><div><div class="eyebrow">АНАЛИТИКА ДЛЯ СОБСТВЕННИКА</div><h2>Вопрос. Данные. Следующий шаг.</h2></div><p class="sectionIntro">Разбираем расходы, прибыль и движение денег. В каждом материале — исходные данные, ограничения и вопросы для проверки в своей компании.</p></div><div class="articleGrid">${articleCards(items)}</div><div class="actions"><a class="btn ghost" href="/intelligence">Все материалы</a></div></div></section>` : ''; }
 
 const state = (label, cls='warn') => `<span class="state ${cls}">${label}</span>`;
 const status = (label, cls='analysis') => `<span class="statusLabel ${cls}">${label}</span>`;
 const actions = (primaryHref='/company-check.html', primaryLabel='ПРОВЕРИТЬ КОМПАНИЮ', secondaryHref='/products', secondaryLabel='ПОСМОТРЕТЬ ПРОДУКТЫ') => `
   <div class="actions">
-    <a class="btn primary" href="${primaryHref}">${primaryLabel} →</a>
+    <a class="btn primary" href="${primaryHref}">${primaryLabel}</a>
     <a class="btn ghost" href="${secondaryHref}">${secondaryLabel}</a>
   </div>`;
 const pageHero = (section,title,lead,extra='') => `
@@ -77,9 +85,9 @@ function home(){
     <section class="hero shell">
       <div>
         <div class="eyebrow">СИСТЕМА РЕШЕНИЙ СОБСТВЕННИКА</div>
-        <h1>Не ещё один отчёт. Более качественное следующее решение.</h1>
-        <p class="lead">BX соединяет данные, экономику, рынок, людей и риски в одну понятную картину — а затем заставляет идею пройти независимую проверку до того, как собственник вложит деньги и репутацию.</p>
-        ${actions('/company-check.html','ПРОВЕРИТЬ КОМПАНИЮ','/about','УЗНАТЬ, КАК УСТРОЕН BX')}
+        <h1>Понять бизнес. Проверить решение.</h1>
+        <p class="lead">Где теряются деньги, какие расходы требуют проверки и что учесть перед вложением. BX помогает собственнику связать цифры, риски и конкретные действия.</p>
+        ${actions('/contact','ОБСУДИТЬ ЗАДАЧУ СОБСТВЕННИКА','/company-check.html','ПРОВЕРИТЬ ПО ИНН')}
         <div class="micro">Сначала доказательства. Потом вывод. Потом действие.</div>
       </div>
       <div class="panel heroMark">
@@ -92,6 +100,13 @@ function home(){
         <div class="heroMarkBottom"><div><b>Данные</b><span>что действительно известно</span></div><div><b>Конфликт</b><span>где функции не согласны</span></div><div><b>Действие</b><span>что делать первым</span></div></div>
       </div>
     </section>
+
+    <section class="section"><div class="shell"><div class="sectionHead"><div><div class="eyebrow">С ЧЕМ ПРИЙТИ</div><h2>Начните с задачи своего бизнеса.</h2></div><p class="sectionIntro">Работаем с компаниями разных отраслей. Глубина анализа, необходимые данные и состав специалистов зависят от конкретного вопроса.</p></div><div class="problemGrid">
+      <a class="panel problemCard" href="/solutions/cash-flow"><div class="eyebrow">ДЕНЬГИ</div><h3>Выручка есть, денег не хватает</h3><p>Проверить платежи, запасы, задолженность и причины кассовых разрывов.</p><span>Разобраться с денежным потоком</span></a>
+      <a class="panel problemCard" href="/solutions/cost-reduction"><div class="eyebrow">РАСХОДЫ</div><h3>Затраты растут быстрее результата</h3><p>Найти расходы для проверки и оценить последствия изменений.</p><span>Проверить расходы</span></a>
+      <a class="panel problemCard" href="/solutions/profit-growth"><div class="eyebrow">ПРИБЫЛЬ</div><h3>Продаж больше, прибыли меньше</h3><p>Разобрать цену, скидки, ассортимент и экономику направлений.</p><span>Разобраться с прибылью</span></a>
+    </div></div></section>
+    ${latestArticles()}
 
     <section class="section"><div class="shell">
       <div class="sectionHead"><div><div class="eyebrow">ЧТО ТАКОЕ BX</div><h2>Партнёр собственника в сложных решениях.</h2></div><p class="sectionIntro">Мы не подменяем руководителей и не продаём универсальные рецепты. Мы помогаем увидеть систему бизнеса, проверить гипотезу и собрать маршрут исполнения.</p></div>
@@ -106,7 +121,7 @@ function home(){
     <section class="section"><div class="shell">
       <div class="profileHero">
         <div class="panel profileVisual"><div class="profileMonogram">СС</div><h2>Сергей<br>Савинов</h2><p>Соучредитель сети «С.С.С.Р.», предприниматель и управляющий партнёр BX. Чемпион России по дрэг-рейсингу 2026 года.</p><div class="profileRole">Управляющий партнёр</div></div>
-        <div class="panel profileContent"><div class="eyebrow">ЛИЧНАЯ ОТВЕТСТВЕННОСТЬ</div><h1>Ключевое решение не передаётся алгоритму.</h1><p class="lead">Сергей ведёт первую стратегическую встречу, формулирует вопрос собственника, защищает итоговый вывод и отвечает за границы обещаний клиенту.</p><div class="factGrid"><div class="fact"><b>20+ лет</b><span>управленческого опыта в фитнес-индустрии</span></div><div class="fact"><b>12 функций</b><span>в составе Совета BX</span></div><div class="fact"><b>Никакой магии</b><span>эффект только после данных и внедрения</span></div></div>${actions('/sergey-savinov','ПОДРОБНЕЕ О СЕРГЕЕ','/contact','ОБСУДИТЬ ЗАДАЧУ')}</div>
+        <div class="panel profileContent"><div class="eyebrow">ЛИЧНАЯ ОТВЕТСТВЕННОСТЬ</div><h2>Ключевое решение принимает собственник.</h2><p class="lead">Сергей ведёт первую стратегическую встречу, формулирует вопрос собственника, защищает итоговый вывод и отвечает за границы обещаний клиенту.</p><div class="factGrid"><div class="fact"><b>20+ лет</b><span>управленческого опыта в фитнес-индустрии</span></div><div class="fact"><b>12 функций</b><span>в составе Совета BX</span></div><div class="fact"><b>Никакой магии</b><span>эффект только после данных и внедрения</span></div></div>${actions('/sergey-savinov','ПОДРОБНЕЕ О СЕРГЕЕ','/contact','ОБСУДИТЬ ЗАДАЧУ')}</div>
       </div>
     </div></section>
 
@@ -177,7 +192,7 @@ function products(){
   app.innerHTML = pageHero('ПРОДУКТЫ','Начать с одного вопроса. Продолжить системой управления решениями.','Продуктовая лестница устроена так, чтобы не продавать клиенту больше, чем он готов доказать и внедрить.',actions('/contact','ОБСУДИТЬ ЗАДАЧУ','/tools','ОТКРЫТЬ ИНСТРУМЕНТЫ')) + `
   <section class="section"><div class="shell"><div class="productGrid">
     ${[
-      ['01','Сессия собственника','Одна встреча, формулировка реального вопроса и решение: нужен ли полноценный X-Ray.','/contact'],
+      ['01','Разбор одного управленческого решения','Согласованный вопрос, необходимые данные, варианты действий и риски. Объём, срок и стоимость фиксируются до начала работы.','/contact'],
       ['02','Business X-Ray','3–5 недель: данные, независимые заключения, карта потерь, риски и план на 90 дней.','/xray'],
       ['03','Совет BX','Проверка отдельной инвестиционной или управленческой гипотезы до запуска.','/board'],
       ['04','90 дней изменений','Управляемое внедрение с владельцами, условиями, контролем эффекта и критериями остановки.','/solutions/execution'],
@@ -243,27 +258,33 @@ function tools(){
 }
 
 function intelligence(){
-  setMeta('Аналитика BX','Материалы о решениях собственника, данных, рисках, росте и внедрении.');
-  app.innerHTML = pageHero('АНАЛИТИКА','Информация полезна только тогда, когда меняет решение.','Материалы BX заканчиваются не пересказом новости, а последствиями для денег, риска и следующего действия.',actions('/projects','ПРОЕКТЫ','/contact','ПРЕДЛОЖИТЬ ТЕМУ')) + `
-  <section class="section"><div class="shell"><div class="articleGrid">
-    ${[
-      ['Принцип BX','Почему выручка не равна стоимости бизнеса','Рост оборота может ухудшать деньги, маржу и управляемость.'],
-      ['Совет BX','Зачем хорошей идее сильное несогласие','Конфликт функций защищает собственника от красивой, но слабой ставки.'],
-      ['Внедрение','Почему найденный эффект ещё не результат','Пока нет владельца, срока и финансового подтверждения, существует только гипотеза.'],
-      ['Данные','Как отличить факт от уверенного мнения','Прозрачная маркировка данных снижает риск решения на ложной точности.'],
-      ['Red Team','Когда консультант обязан сказать «нет»','Платящий клиент тоже может быть плохим проектом.'],
-      ['Boardroom','Зачем компании реестр решений','Он сохраняет, что мы знали, почему решили и что произошло на самом деле.']
-    ].map(x=>`<article class="panel articleCard"><small>${x[0]}</small><h3>${x[1]}</h3><p>${x[2]}</p><span class="arrow">Материал готовится →</span></article>`).join('')}
-  </div></div></section>`;
+  setMeta('Аналитика BX — расходы, прибыль и решения собственника','Практические разборы о сокращении затрат, росте прибыли и движении денег. Источники, расчёты и ограничения каждого вывода.');
+  const items=publicArticles();
+  app.innerHTML = pageHero('АНАЛИТИКА','Вопросы бизнеса — с разбором по существу.','Расходы, прибыль, денежные разрывы и решения собственника. Материалы с источниками, примерами и понятным следующим шагом.') + `<section class="section noLine"><div class="shell"><div class="editorialNote"><b>Как устроена редакция BX</b><p>Мы проверяем актуальность источников и отделяем новости от практических разборов. Учебные расчёты обозначаем отдельно. Дата обновления меняется только при содержательном дополнении материала.</p></div><div class="articleGrid">${items.length ? articleCards(items) : '<div class="panel articleEmpty"><h2>Материалы временно недоступны</h2><p>Попробуйте открыть страницу позже или напишите свой вопрос редакции BX.</p><a class="btn ghost" href="/contact">Задать вопрос</a></div>'}</div></div></section>`;
+}
+
+function articleDetail(slug){
+  const article=publicArticles().find(a=>a.slug===slug);
+  if(!article) return notFound();
+  setMeta(`${article.title} — BX`,article.summary || 'Практический разбор BX для собственника бизнеса.');
+  const sourceRows=(Array.isArray(article.sources)?article.sources:[]).filter(s=>safeSourceUrl(s.url));
+  const solutionHref=['/solutions/cash-flow','/solutions/cost-reduction','/solutions/profit-growth'].includes(article.relatedSolution) ? article.relatedSolution : '/contact';
+  app.innerHTML=`<article class="shell editorialArticle"><header class="editorialHeader"><div class="crumb"><a href="/">BX</a> / <a href="/intelligence">Аналитика</a></div><div class="eyebrow">${escapeHtml(article.category || 'Решения собственника')} · ${article.kind==='news'?'НОВОСТЬ С РАЗБОРОМ':'ПРАКТИЧЕСКИЙ РАЗБОР'}</div><h1>${escapeHtml(article.title)}</h1><p class="lead">${escapeHtml(article.summary)}</p><p class="articleAiNote">Материал подготовлен с применением ИИ; источники и ограничения указаны ниже.</p><div class="articleByline"><span>${escapeHtml(article.author || 'Редакция BX')}</span><span>Опубликовано: <time datetime="${escapeHtml(article.publishedAt)}">${escapeHtml(dateLabel(article.publishedAt))}</time></span>${article.updatedAt && Date.parse(article.updatedAt)>Date.parse(article.publishedAt)?`<span>Обновлено: <time datetime="${escapeHtml(article.updatedAt)}">${escapeHtml(dateLabel(article.updatedAt))}</time></span>`:''}</div></header><div class="editorialLayout"><div class="articleBody panel">${(Array.isArray(article.sections)?article.sections:[]).map(section=>`<section class="articleSection"><h2>${escapeHtml(section.heading)}</h2>${(Array.isArray(section.paragraphs)?section.paragraphs:[]).map(p=>`<p>${escapeHtml(p)}</p>`).join('')}${Array.isArray(section.bullets)&&section.bullets.length?`<ul>${section.bullets.map(p=>`<li>${escapeHtml(p)}</li>`).join('')}</ul>`:''}${section.table&&Array.isArray(section.table.headers)&&Array.isArray(section.table.rows)?`<div class="articleTableWrap" tabindex="0" role="region" aria-label="Таблица: ${escapeHtml(section.heading)}"><table><thead><tr>${section.table.headers.map(c=>`<th scope="col">${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${section.table.rows.map(row=>`<tr>${(Array.isArray(row)?row:[]).map(c=>`<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}</section>`).join('')}<section class="articleSection articleLimits"><h2>Границы вывода</h2><ul>${(Array.isArray(article.limitations)&&article.limitations.length?article.limitations:['Материал носит общий аналитический характер. Решение по конкретной компании требует проверки её данных и условий.']).map(p=>`<li>${escapeHtml(p)}</li>`).join('')}</ul></section><section class="articleSection articleSources"><h2>Источники и проверка</h2>${sourceRows.length?`<ol>${sourceRows.map(source=>`<li><a href="${escapeHtml(safeSourceUrl(source.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title || source.publisher || source.url)}</a>${source.publisher?`<span> · ${escapeHtml(source.publisher)}</span>`:''}${source.checkedAt?`<small>Проверено: ${escapeHtml(dateLabel(source.checkedAt))}</small>`:''}</li>`).join('')}</ol>`:'<p>Методический разбор редакции BX. Расчёты и допущения приведены в тексте.</p>'}</section></div><aside class="panel articleAside"><div class="eyebrow">ПРИМЕНИТЬ К СВОЕЙ КОМПАНИИ</div><h2>Сформулируйте один вопрос.</h2><p>Обсудим задачу, необходимые данные и границы работы. Условия разбора согласуем до начала проекта.</p><a class="btn primary" href="/contact">Обсудить задачу</a><a class="articleRelated" href="${solutionHref}">Как проходит работа</a><a class="articleRelated" href="/intelligence">Все материалы BX</a></aside></div></article>`;
+}
+
+function privacy(){
+  setMeta('Обращения и персональные данные — BX','Какие данные передаются через форму BX, для чего они используются и как связаться по вопросам обработки обращения.');
+  app.innerHTML=pageHero('ДАННЫЕ И ОБРАЩЕНИЯ','Как мы используем данные вашего обращения.','Форма нужна для ответа на ваш вопрос и обсуждения возможной работы.')+`<section class="section noLine"><div class="shell policyWrap panel"><h2>Что вы передаёте</h2><p>Имя, выбранный контакт — электронную почту или телефон — и текст вопроса. Название компании, ИНН, роль и формат работы можно указать по желанию. Пожалуйста, не отправляйте через общую форму пароли, банковские реквизиты или документы с данными третьих лиц.</p><h2>Для чего используются данные</h2><p>Для регистрации обращения, ответа по указанному контакту, уточнения задачи и согласования следующего шага. Согласие на ответ не означает подписку на рекламную рассылку.</p><h2>Учёт работы сайта</h2><p>Сайт учитывает открытия страниц и действия в агрегированном виде. В счётчик не передаются текст вашего вопроса, контакты и ИНН. Для оценки источника обращения могут сохраняться ограниченные метки перехода; они не должны содержать персональные данные.</p><h2>Контакт по вопросам данных</h2><p>Управляющий партнёр BX — Сергей Савинов. По вопросам обращения, уточнения или удаления переданных данных напишите на <a href="mailto:sv@savinov.club">sv@savinov.club</a>. Укажите контакт, с которого обращались, и номер обращения, если он сохранился.</p><p class="muted">Информация о странице обновлена 3 декабря 2026 года. Условия передачи документов и работы с конфиденциальными данными согласуются отдельно перед проектом.</p><a class="btn ghost" href="/contact">Вернуться к обращению</a></div></section>`;
 }
 
 function contact(){
   setMeta('Связаться с BX','Оставить заявку на диагностику бизнеса или проверку управленческой гипотезы.');
-  app.innerHTML = pageHero('ЗАПРОСИТЬ РАЗБОР','Начните с вопроса, который нельзя решить ещё одной планёркой.','Для предварительной квалификации нужен ИНН компании и короткое описание задачи.') + `
+  app.innerHTML = pageHero('ЗАПРОСИТЬ РАЗБОР','Начните с вопроса, который нельзя решить ещё одной планёркой.','Опишите вопрос и оставьте контакт. Название компании и ИНН можно добавить позже.') + `
   <section class="section noLine"><div class="shell"><div class="contactLayout">
-    <div class="panel contactIntro"><div class="eyebrow">КАК НАЧАТЬ</div><h2>Три шага до содержательного разговора.</h2><p>Заявка не означает автоматическую продажу проекта. Сначала BX проверяет, есть ли задача, данные и основания двигаться дальше.</p><div class="contactSteps"><div><i>1</i><span><b>Компания и ИНН</b><br><span class="muted">проверяем открытый контур</span></span></div><div><i>2</i><span><b>Вопрос собственника</b><br><span class="muted">что именно нужно решить</span></span></div><div><i>3</i><span><b>Квалификация</b><br><span class="muted">пилот, встреча или честный отказ</span></span></div></div></div>
-    <form class="panel contactForm" id="leadForm"><div class="eyebrow">ЗАЯВКА</div><div class="formGrid"><label>Компания<input id="company" required placeholder="Название компании"></label><label>ИНН<input id="inn" required inputmode="numeric" maxlength="12" placeholder="10 или 12 цифр"></label><label>Ваше имя<input id="contactName" autocomplete="name" maxlength="120" placeholder="Как к вам обращаться"></label><label>Ваша роль<input id="role" maxlength="120" placeholder="Собственник / CEO / CFO"></label><label>Email<input id="email" type="email" autocomplete="email" maxlength="254" placeholder="Для ответа на ваш вопрос"></label><label>Телефон<input id="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="Можно указать вместо email"></label><label>Формат<select id="request"><option>Полная диагностика бизнеса</option><option>Экспертный разбор компании и рынка</option><option>Проверка отдельного решения</option><option>90 дней изменений</option><option>Партнёр собственника</option></select></label></div><label>Главный вопрос<textarea id="note" rows="5" required maxlength="5000" placeholder="Что происходит и какое решение вы хотите принять?"></textarea></label><div class="formNote">Отправляя заявку, вы соглашаетесь на обработку указанных данных для связи и предварительного анализа компании.</div><button class="btn primary" type="submit">ОТПРАВИТЬ ЗАЯВКУ →</button><div id="formState"></div></form>
+    <div class="panel contactIntro"><div class="eyebrow">КАК НАЧАТЬ</div><h2>Три шага до содержательного разговора.</h2><p>Заявка не означает автоматическую продажу проекта. Сначала BX проверяет, есть ли задача, данные и основания двигаться дальше.</p><div class="contactSteps"><div><i>1</i><span><b>Ваш вопрос</b><br><span class="muted">что происходит и какое решение нужно принять</span></span></div><div><i>2</i><span><b>Короткое обсуждение</b><br><span class="muted">уточняем задачу и необходимые данные</span></span></div><div><i>3</i><span><b>Согласованный формат</b><br><span class="muted">объём, сроки, стоимость и границы результата</span></span></div></div></div>
+    <form class="panel contactForm" id="leadForm"><div class="eyebrow">ЗАЯВКА</div><div class="formGrid"><label>Компания <span class="optional">необязательно</span><input id="company" maxlength="200" placeholder="Название компании"></label><label>ИНН <span class="optional">необязательно</span><input id="inn" inputmode="numeric" maxlength="12" placeholder="10 или 12 цифр, если известен"></label><label>Ваше имя<input id="contactName" required autocomplete="name" maxlength="120" placeholder="Как к вам обращаться"></label><label>Ваша роль<input id="role" maxlength="120" placeholder="Собственник / директор / финансовый руководитель"></label><label>Email<input id="email" type="email" autocomplete="email" maxlength="254" placeholder="Для ответа на ваш вопрос"></label><label>Телефон<input id="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="Можно указать вместо email"></label><label>Формат<select id="request"><option>Разбор одного управленческого решения</option><option>Полная диагностика бизнеса</option><option>Экспертный разбор компании и рынка</option><option>Проверка отдельного решения</option><option>90 дней изменений</option><option>Партнёр собственника</option></select></label></div><label>Главный вопрос<textarea id="note" rows="5" required maxlength="5000" placeholder="Что происходит и какое решение вы хотите принять?"></textarea></label><label class="consentRow"><input id="consent" type="checkbox" required><span>Разрешаю использовать указанные данные для ответа на мой вопрос. <a href="/privacy" target="_blank" rel="noopener">Информация об обработке данных</a>.</span></label><p class="formNote">Согласие не включает рекламную рассылку. Можно также написать напрямую: <a href="mailto:sv@savinov.club">sv@savinov.club</a>.</p><button class="btn primary" type="submit">ОТПРАВИТЬ ЗАЯВКУ</button><div id="formState" aria-live="polite"></div></form>
   </div></div></section>`;
+  if(serverRender) return;
   const form = document.getElementById('leadForm');
   let submissionKey=crypto.randomUUID();
   form.addEventListener('input',()=>{submissionKey=crypto.randomUUID();});
@@ -289,12 +310,17 @@ function contact(){
       const email=document.getElementById('email').value.trim();
       const phone=document.getElementById('phone').value.trim();
       if(!email && !phone) throw new Error('Укажите email или телефон для ответа.');
-      const response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({submissionKey,reportId,is_test:window.bxTrafficIsTest?.()===true,email,phone,contactName:document.getElementById('contactName').value,company:document.getElementById('company').value,inn:document.getElementById('inn').value,contactRole:document.getElementById('role').value,request:document.getElementById('request').value,note:document.getElementById('note').value,source:'Основной сайт BX',sourceType:'Сайт'})});
+      const contactName=document.getElementById('contactName').value.trim();
+      if(!contactName) throw new Error('Укажите, как к вам обращаться.');
+      const inn=document.getElementById('inn').value.trim();
+      if(inn && !/^(?:\d{10}|\d{12})$/.test(inn)) throw new Error('Укажите ИНН из 10 или 12 цифр либо оставьте поле пустым.');
+      if(!document.getElementById('consent').checked) throw new Error('Подтвердите использование данных для ответа.');
+      const response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({submissionKey,reportId,consent:true,consentVersion:'2026-12-03',attribution:typeof window.bxAttribution==='function'?window.bxAttribution():undefined,is_test:window.bxTrafficIsTest?.()===true,email,phone,contactName:document.getElementById('contactName').value,company:document.getElementById('company').value,inn:document.getElementById('inn').value,contactRole:document.getElementById('role').value,request:document.getElementById('request').value,note:document.getElementById('note').value,source:'Основной сайт BX',sourceType:'Сайт'})});
       const data=await response.json(); if(!response.ok||!data.ok) throw new Error(data.error||'Не удалось отправить заявку');
       const message=document.createElement('div'); message.className='formSuccess';
       message.textContent='Обращение сохранено. Номер: '+data.requestId+'. Мы ответим по указанному контакту.'; box.replaceChildren(message); form.reset(); submissionKey=crypto.randomUUID();
     }catch(err){const warning=document.createElement('div');warning.className='warning';warning.textContent=err.message;box.replaceChildren(warning);}
-    finally{button.disabled=false;button.textContent='ОТПРАВИТЬ ЗАЯВКУ →';}
+    finally{button.disabled=false;button.textContent='ОТПРАВИТЬ ЗАЯВКУ';}
   });
 }
 
@@ -315,6 +341,7 @@ function drawScan(){
   if(scanStep>=scanQuestions.length) return scanResult();
   const [q,opts]=scanQuestions[scanStep];
   app.innerHTML=`<section class="scanWrap"><div class="scanHead"><div><div class="eyebrow">БЫСТРАЯ ДИАГНОСТИКА</div><div class="muted">Предварительная оценка без регистрации</div></div><b>${scanStep+1} из ${scanQuestions.length}</b></div><div class="progress"><i style="width:${scanStep/scanQuestions.length*100}%"></i></div><div class="question">${q}</div><div class="options">${opts.map((o,i)=>`<div class="option" data-i="${i}">${o}<small>выбрать</small></div>`).join('')}</div><div class="scanControls"><button class="btn ghost" id="back" ${scanStep===0?'disabled':''}>← Назад</button><button class="btn primary" id="next">Далее →</button></div><div class="micro">Результат показывает направления для проверки, а не заменяет полноценную диагностику.</div></section>`;
+  if(serverRender) return;
   document.querySelectorAll('.option').forEach(el=>el.onclick=()=>{document.querySelectorAll('.option').forEach(x=>x.classList.remove('on'));el.classList.add('on')});
   document.getElementById('next').onclick=()=>{const e=document.querySelector('.option.on');if(!e)return alert('Выберите вариант');scanAnswers[scanStep]=+e.dataset.i;scanStep++;drawScan()};
   document.getElementById('back').onclick=()=>{if(scanStep>0){scanStep--;drawScan()}};
@@ -336,29 +363,67 @@ function portal(){
   app.innerHTML=`<div class="portalShell"><aside class="portalSide"><b>BX · КАБИНЕТ СОБСТВЕННИКА</b><a class="active">Обзор</a><a>Карта бизнеса</a><a>Главные выводы</a><a>Решения</a><a>Изменения</a><a>Риски</a><a>Документы</a><a href="/">← На сайт</a></aside><main class="portalMain"><div class="portalTop"><div><div class="eyebrow">ДЕМОНСТРАЦИОННАЯ КОМПАНИЯ</div><h1>Что требует внимания сейчас</h1></div>${state('обновлено сегодня','good')}</div><div class="portalGrid"><div class="panel portalCard"><div class="eyebrow">СОСТОЯНИЕ БИЗНЕСА</div><div class="healthList">${[['Финансы','устойчиво',78,'good'],['Продажи','внимание',58,'warn'],['Операции','устойчиво',82,'good'],['Денежный поток','риск',44,'bad'],['Команда','внимание',61,'warn'],['Рынок','устойчиво',74,'good']].map(x=>`<div class="healthRow"><span>${x[0]}</span><div class="bar"><i style="width:${x[2]}%;background:var(--${x[3]})"></i></div><b style="color:var(--${x[3]})">${x[1]}</b></div>`).join('')}</div></div><div class="panel portalCard"><div class="eyebrow">ТРИ РЕШЕНИЯ</div><div class="decisionList"><div class="decisionItem"><b>Освободить деньги из запасов</b><span>В работе · операционный директор</span></div><div class="decisionItem"><b>Проверить новые правила скидок</b><span>Пилот · результат через 14 дней</span></div><div class="decisionItem"><b>Передать часть решений команде</b><span>Подготовка · нужны границы полномочий</span></div></div></div></div></main></div>`;
 }
 
+const problemSolutions={
+  'cash-flow':{title:'Выручка есть, денег не хватает',description:'Разбор денежного потока, причин кассовых разрывов, дебиторской задолженности и денег в запасах.',question:'Где остаются деньги и какие платежи создают разрыв?',data:['Движение денег и остатки по счетам','План платежей и обязательств','Задолженность покупателей и поставщиков','Запасы, авансы и сроки оборота'],output:['Карта причин нехватки денег','Несколько сценариев поступлений и платежей','Приоритет действий с ограничениями и рисками'],limit:'Изменение графика платежей не исправляет убыточную экономику. Проверяем и движение денег, и причины финансового результата.'},
+  'cost-reduction':{title:'Как сократить расходы без потери результата',description:'Проверка затрат организации: структура расходов, причины роста, варианты экономии и последствия для продаж и качества.',question:'Какие расходы можно изменить и что произойдёт с бизнесом?',data:['Расходы по статьям и направлениям','Объём выпуска или оказанных услуг','Условия договоров и закупок','Загрузка людей, помещений и оборудования'],output:['Расходы для приоритетной проверки','Варианты изменений с оценкой последствий','План проверки экономии на ограниченном участке'],limit:'Расчётный потенциал становится экономией только после внедрения и подтверждения. Сокращение затрат может ухудшить качество, продажи или устойчивость.'},
+  'profit-growth':{title:'Как увеличить прибыль действующего бизнеса',description:'Разбор прибыли по продуктам и направлениям: цены, скидки, переменные затраты, структура продаж и ограничение мощности.',question:'Какие продажи создают прибыль, а какие только увеличивают оборот?',data:['Продажи по продуктам, клиентам и каналам','Цены, скидки и возвраты','Переменные и постоянные затраты','Ограничения мощности и оборотных денег'],output:['Проверенная экономика выбранного направления','Сценарии цены, объёма и структуры продаж','Условия небольшого теста и показатели контроля'],limit:'Рост прибыли не гарантируется. Предложения проверяются на данных компании, реакции клиентов и возможности выполнить изменение.'}
+};
 function solution(slug){
-  const data={xray:['Полная диагностика бизнеса','3–5 недель: данные, независимые заключения, карта потерь, риски и план на 90 дней.'],execution:['90 дней изменений','Диагностика превращается в управляемую программу: владельцы, сроки, условия, риски и подтверждение эффекта.'],'operating-partner':['Партнёр собственника','Регулярная работа с ключевыми решениями, Boardroom и контроль исполнения.']};
-  const x=data[slug]||['Решение BX','Разбираем проблему через причины, деньги, риск и способность выполнить решение.'];
+  const problem=problemSolutions[slug];
+  if(problem){
+    setMeta(`${problem.title} — BX`,problem.description);
+    app.innerHTML=pageHero('ЗАДАЧА СОБСТВЕННИКА',problem.title,problem.description,actions('/contact','ОБСУДИТЬ ЗАДАЧУ','/intelligence','ПОСМОТРЕТЬ РАЗБОРЫ'))+`<section class="section noLine"><div class="shell"><div class="panel firstFormat"><div><div class="eyebrow">ПЕРВЫЙ ФОРМАТ</div><h2>Разбор одного управленческого решения</h2><p class="lead">${problem.question}</p></div><div><p>Начинаем с короткого обсуждения. Затем согласуем вопрос, исходные данные, состав специалистов, срок и стоимость. В результате — выводы с основаниями, варианты действий и границы применимости.</p><p>Формат открыт для разных отраслей. Если для задачи нужна узкая отраслевая экспертиза, её участие согласуется отдельно.</p></div></div><div class="solutionGrid"><section class="panel solutionBlock"><h2>Что понадобится</h2><ul>${problem.data.map(x=>`<li>${x}</li>`).join('')}</ul><p class="muted">Список уточняется после первой встречи. Не отправляйте конфиденциальные документы через общую форму.</p></section><section class="panel solutionBlock"><h2>Что получит собственник</h2><ul>${problem.output.map(x=>`<li>${x}</li>`).join('')}</ul><p class="muted">Рекомендации привязаны к данным, ответственным и условиям проверки.</p></section></div><div class="editorialNote"><b>Что важно учесть</b><p>${problem.limit}</p></div>${actions('/contact','ОБСУДИТЬ СВОЮ СИТУАЦИЮ','/products','ФОРМАТЫ РАБОТЫ')}</div></section>`;
+    return;
+  }
+  const data={xray:['Полная диагностика бизнеса','3–5 недель: данные, независимые заключения, карта потерь, риски и план на 90 дней.'],execution:['90 дней изменений','Диагностика превращается в управляемую программу: владельцы, сроки, условия, риски и подтверждение эффекта.'],'operating-partner':['Партнёр собственника','Регулярная работа с ключевыми решениями, реестром решений и контролем исполнения.']};
+  const x=data[slug];
+  if(!x) return notFound();
   setMeta(`${x[0]} — BX`,x[1]);
-  app.innerHTML=pageHero('РЕШЕНИЕ',x[0],x[1],actions('/contact','ОБСУДИТЬ ФОРМАТ','/products','ВСЕ ПРОДУКТЫ'))+`<section class="section"><div class="shell"><div class="methodFlow">${[['01','Исходная точка','факт и данные'],['02','Решения','приоритет и условия'],['03','Владельцы','кто отвечает'],['04','Ритм','еженедельный контроль'],['05','Риски','veto и downside'],['06','Эффект','подтверждение деньгами']].map(x=>`<div class="methodStep"><div class="n">${x[0]}</div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div></div></section>`;
+  app.innerHTML=pageHero('РЕШЕНИЕ',x[0],x[1],actions('/contact','ОБСУДИТЬ ФОРМАТ','/products','ВСЕ ПРОДУКТЫ'))+`<section class="section"><div class="shell"><div class="methodFlow">${[['01','Исходная точка','факт и данные'],['02','Решения','приоритет и условия'],['03','Владельцы','кто отвечает'],['04','Ритм','еженедельный контроль'],['05','Риски','условия остановки'],['06','Эффект','подтверждение деньгами']].map(x=>`<div class="methodStep"><div class="n">${x[0]}</div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div></div></section>`;
 }
 
 function notFound(){
-  setMeta('Страница не найдена — BX','Страница не найдена.');
-  app.innerHTML=pageHero('404','Эта страница ещё не создана.','Вернитесь на главную или откройте карту проекта.',actions('/','НА ГЛАВНУЮ','/projects','ПРОЕКТЫ'));
+  window.BX_PAGE_NOT_FOUND=true;
+  setMeta('Страница не найдена — BX','Запрошенная страница не найдена. Откройте главную или аналитику BX.');
+  app.innerHTML=pageHero('404','Страница не найдена.','Вернитесь на главную или откройте карту проекта.',actions('/','НА ГЛАВНУЮ','/projects','ПРОЕКТЫ'));
 }
 
 const routes={
-  '/':home,'/about':about,'/sergey-savinov':sergey,'/products':products,'/projects':projectsPage,'/board':board,'/methodology':methodology,'/tools':tools,'/intelligence':intelligence,'/contact':contact,'/quick-scan':scan,'/sample-report':report,'/portal-demo':portal,'/xray':()=>solution('xray')
+  '/':home,'/about':about,'/sergey-savinov':sergey,'/products':products,'/projects':projectsPage,'/board':board,'/methodology':methodology,'/tools':tools,'/intelligence':intelligence,'/contact':contact,'/privacy':privacy,'/quick-scan':scan,'/sample-report':report,'/portal-demo':portal,'/xray':()=>solution('xray')
 };
+const articlePathSlug = /^\/intelligence\/[a-z0-9-]+$/.test(path) ? path.split('/').pop() : '';
+const needsArticleData = !Array.isArray(window.BX_ARTICLES) || Boolean(articlePathSlug && !window.BX_ARTICLES.some(a => a.slug===articlePathSlug && Array.isArray(a.sections)));
+const preserveInitialContent = !serverRender && needsArticleData && app.innerHTML.trim() && (path==='/' || path==='/intelligence' || Boolean(articlePathSlug));
+if(!preserveInitialContent){
 if(routes[path]) routes[path]();
-else if(path.startsWith('/projects/')) projectDetail(path.split('/').pop());
-else if(path.startsWith('/solutions/')) solution(path.split('/').pop());
+else if(/^\/projects\/[a-z0-9-]+$/.test(path)) projectDetail(path.split('/').pop());
+else if(/^\/solutions\/[a-z0-9-]+$/.test(path)) solution(path.split('/').pop());
+else if(/^\/intelligence\/[a-z0-9-]+$/.test(path)) articleDetail(path.split('/').pop());
 else if(path.startsWith('/demo/')||path==='/crm-demo') app.innerHTML='';
 else notFound();
+}
 
 const toggle=document.getElementById('menuToggle');
 const menu=document.getElementById('mainMenu');
 if(toggle&&menu){toggle.addEventListener('click',()=>{const open=menu.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'×':'☰';});menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('open')));}
 
 
+
+if(!serverRender && needsArticleData && (path==='/' || path==='/intelligence' || Boolean(articlePathSlug))){
+  const endpoint=articlePathSlug ? '/api/intelligence?slug='+encodeURIComponent(articlePathSlug) : '/api/intelligence';
+  fetch(endpoint,{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+    if(!data.ok) return;
+    if(articlePathSlug){
+      const candidates=data.article ? [data.article] : Array.isArray(data.articles) ? data.articles : [];
+      const full=candidates.find(a=>a && a.slug===articlePathSlug && a.review?.status==='approved' && Array.isArray(a.sections));
+      if(!full) return;
+      const previous=Array.isArray(window.BX_ARTICLES)?window.BX_ARTICLES:[];
+      window.BX_ARTICLES=[...previous.filter(a=>a.slug!==articlePathSlug),full];
+      articleDetail(articlePathSlug);
+    }else{
+      if(!Array.isArray(data.articles)) return;
+      window.BX_ARTICLES=data.articles;
+      if(path==='/') home(); else intelligence();
+    }
+  }).catch(()=>{});
+}

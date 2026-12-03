@@ -41,13 +41,14 @@
     if (!enabled()) return;
     var token = nonce();
     if (!token) return;
-    // Deliberately omit query, hash, referrer, identifiers and all customer data.
+    // Omit raw query, hash, referrer, identifiers and customer data. Attribution
+    // is an allowlisted source label; it contains no raw referring URL.
     var path = location.pathname.replace(/\/+$/, '') || '/';
     fetch('/api/analytics/event', {
       method: 'POST', credentials: 'omit', keepalive: true,
       referrerPolicy: 'no-referrer',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event: event, path: path, is_test: isTest, token: token })
+      body: JSON.stringify({ event: event, path: path, is_test: isTest, token: token, attribution: typeof window.bxAttribution==='function'?window.bxAttribution():undefined })
     }).catch(function () {});
   }
   function getSession() {
