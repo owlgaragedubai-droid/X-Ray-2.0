@@ -2,7 +2,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const demo=path.join(__dirname,'public','bx-demo');
-const moviePattern=/^\/bx-demo\/media\/(inbox|docs|knowledge|hiring)-(guide|report)\.mp4$/;
+const moviePattern=/^\/bx-demo\/media\/(inbox|docs|knowledge|hiring|company|scan|result|owner|boardroom|radar|crm)-(guide|report)\.mp4$/;
 function send(req,res,file,start,end){
   if(req.method==='HEAD')return res.end();
   const stream=fs.createReadStream(file,{start,end});

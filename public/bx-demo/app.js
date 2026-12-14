@@ -1,9 +1,10 @@
-import icons from './icons.js'
-import {modules,messages,samples,queries,library,jobs,fieldNames} from './core.js'
-import {reportFor,lineFor} from './reports.js'
-import {makeTask,read,count,formatTime} from './state.js'
+import {definition,sampleInput,businessText,evaluateBusiness,fmt} from './business.js?v=2'
+import icons from './icons.js?v=2'
+import {modules,messages,samples,queries,library,jobs,fieldNames} from './core.js?v=2'
+import {reportFor,lineFor} from './reports.js?v=2'
+import {makeTask,read,count,formatTime} from './state.js?v=2'
 import {readDocument} from './files.js'
-import {paint} from './shapes.js'
+import {paint} from './shapes.js?v=2'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const app=$('#app'),modal=$('#modal')
 const esc=x=>String(x??'').replace(/[<>"'&]/g,z=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[z]))
@@ -39,6 +40,91 @@ function dialog(title,content,cls=''){
 function nav(id,name,ic,m=-1){
  return `<a href="#${id}" class="nav ${route===id?'active':''}" ${route===id?'aria-current="page"':''} title="${name}">${m<0?icon(ic,19):sym(m,19)}<span class="navlabel">${name}</span></a>`
 }
+function businessForm(m,t){
+ const d=definition(m),v=t?.input??sampleInput(m)
+ const buildField=f=>{
+   const ctrl=f.type==='choice'
+     ?select('v-'+f.key,f.label,f.values.map(label=>option(label,label,v[f.key])).join(''))
+     :'<input id="v-'+f.key+'" autocomplete="off" type="text" '+(f.type==='number'&&f.min>=0?'inputmode="decimal" ':'')+' maxlength="160" value="'+esc(v[f.key])+'" '+(f.optional?'placeholder="При завершении задачи"':'required')+'/>'
+   return '<label class="field">'+esc(f.label)+ctrl+'</label>'
+ }
+ return '<form novalidate id="form" autocomplete="off" class="panel sourcepanel bizform"><div class="panelhead"><h2>'+d.heading+'</h2>'+button('bizsamples','Примеры','layers-3','textbtn')+'</div>'+
+ '<p class="bizintro">'+(t&&!t.demo?'При сохранении эта запись обновится. Для нового примера нажмите «Новая задача».':'В форме уже есть пример. Измените значения или сразу нажмите «'+d.run+'».')+'</p>'+
+ '<div class="bizfields">'+d.fields.map(buildField).join('')+'</div><div class="error" role="alert" id="error"></div>'+
+ '<button class="btn primary wide" id="run">'+icon('sparkles')+d.run+'</button><small class="note">'+d.tip+'</small>'+
+ (d.original?'<a class="bizoutside" target="_blank" rel="noopener noreferrer" href="'+d.original[1]+'">'+d.original[0]+'<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a>':'')+'</form>'
+}
+function chooseBiz(i){
+ const d=definition(member)
+ const v=sampleInput(member,i)
+ for(const f of d.fields)$('#v-'+f.key).value=v[f.key]
+ if(modal.open)modal.close()
+ setError('')
+ dirtyBiz()
+}
+function examplesBiz(){
+ const d=definition(member)
+ dialog('Примеры · '+d.name,d.samples.map((a,i)=>{
+   const ex=evaluateBusiness(member,sampleInput(member,i))
+   return button('bizexample','<span><b>'+esc(ex.title)+'</b><small>'+esc(ex.result.line)+'</small></span>',d.icon,'choice','data-i="'+i+'"')
+ }).join(''))
+}
+function bizInput(){
+ return Object.fromEntries(definition(member).fields.map(f=>[f.key,$('#v-'+f.key).value]))
+}
+function dirtyBiz(){
+ const banner=$('#bizchanged')
+ if(banner)banner.hidden=false
+ const panel=$('.samplepanel')
+ if(panel){
+   const d=definition(member)
+   try{
+     const ex=evaluateBusiness(member,bizInput())
+     panel.innerHTML='<div class="samplecap">'+icon(d.icon,18)+'Предварительный результат</div>'+renderBusiness(ex.result)+
+      '<small class="note">Нажмите «'+d.run+'», чтобы добавить результат в историю и отчёт.</small>'+
+      '<a class="btn" href="#reports/'+d.id+'/samples">'+icon('list-checks')+'Открыть пример отчёта</a>'
+   }catch(err){
+     panel.innerHTML='<div class="samplecap">'+icon(d.icon,18)+'Предварительный результат</div><p class="bizintro">'+esc(err.message)+'</p>'
+   }
+ }
+}
+function runBiz(){
+ const input=bizInput()
+ let t
+ try{t=makeTask(member,input)}catch(err){return setError(err.message)}
+ const existing=member===7?db.tasks.find(r=>!r.demo&&r.m===7&&r.input.area===input.area):current&&!current.demo?current:null
+ if(existing)t.id=existing.id
+ if(!update({...db,tasks:[t,...db.tasks.filter(row=>row.id!==t.id)]}))return
+ go(href(t),true)
+}
+function businessOutput(m,t){
+ const d=definition(m)
+ if(!t){
+   const ex=evaluateBusiness(m,sampleInput(m))
+   return '<div class="samplepanel"><div class="samplecap">'+icon(d.icon,18)+'Пример результата</div>'+renderBusiness(ex.result)+
+   '<a class="btn" href="#reports/'+d.id+'/samples">'+icon('list-checks')+'Открыть пример отчёта</a></div>'
+ }
+ return '<p id="bizchanged" hidden>Вы изменили данные. Нажмите «'+d.run+'», чтобы обновить результат.</p>'+
+ renderBusiness(t.result)+'<div class="actions"><a href="#reports/'+d.id+'/'+(t.demo?'samples':'own')+'" class="btn primary">'+icon('list-checks')+'Открыть отчёт</a>'+
+ button('again','Новая задача','plus','btn')+'</div>'
+}
+function renderBusiness(r){
+ return '<div class="bizvalue">'+esc(r.headline)+'</div><dl class="bizdata">'+r.details.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+
+ '</dl><div class="bizaction"><b>Следующий шаг</b><p>'+esc(r.action)+'</p></div>'
+}
+const families=[['ИИ-помощники',0,4],['Диагностика и управление',4,8],['Решения и продажи',8,11]]
+function groupedCards(){
+ return families.map(([name,from,end])=>'<section class="family"><h2>'+name+'</h2><div class="cards '+(from===8?'trio':'')+'">'+modules.slice(from,end).map((m,j)=>{
+   const i=j+from
+   return '<a href="#'+m.id+'" class="card c'+i+'"><canvas width="708" height="420" data-shape="'+i+'" aria-hidden="true"></canvas><div class="cardcopy"><h3>'+m.name+'</h3><span>'+m.desc+'</span></div></a>'
+ }).join('')+'</div></section>').join('')
+}
+function reportNavigation(m,scope){
+ const [,from,to]=families.find(([,a,b])=>m>=a&&m<b)
+ const direct=modules.slice(from,to).map((x,j)=>'<a class="tab '+(from+j===m?'sel':'')+'" href="#reports/'+x.id+'/'+scope+'">'+sym(from+j)+x.name+'</a>').join('')
+ return '<div class="biznav"><div class="segments">'+direct+'</div>'+select('switchreport','Выбрать отчёт',option('','Другой отчёт','')+families.map(([label,a,b])=>'<optgroup label="'+label+'">'+modules.slice(a,b).map(x=>option(x.id,x.name,'')).join('')+'</optgroup>').join(''))+'</div>'
+}
+
 function layout(body){
  const pageTitle=member>=0?modules[member].name:route==='reports'?'Отчёты':route==='history'?'История задач':'Обзор'
  document.title='BX — '+pageTitle
@@ -47,8 +133,7 @@ function layout(body){
  <aside>
   <div class="brand"><a href="#home" aria-label="BX, обзор"><img src="/bx-demo/bx.svg" alt="BX" width="56" height="28"></a>${tiny('menu','Свернуть меню','panel-left')}</div>
   <nav>${nav('home','Обзор','layout-dashboard')}${nav('reports','Отчёты','list-checks')}${nav('history','История задач','history')}
-  <div class="navcap">Помощники</div>
-  ${modules.map((m,i)=>nav(m.id,m.name,m.icon,i)).join('')}</nav>
+  ${families.map(([label,from,end])=>'<div class="navcap">'+label+'</div>'+modules.slice(from,end).map((m,i)=>nav(m.id,m.name,m.icon,from+i)).join('')).join('')}</nav>
   <div class="bottom"><a class="nav" href="/tools">${icon("layers-3")}<span class="navlabel">Все инструменты BX</span></a>
    ${button('help','<span class="navlabel">О демоверсии</span>','circle-help','nav','title="О демоверсии"')}
    ${button('data','<span class="navlabel">Настройки</span>','settings-2','nav','title="Настройки"')}
@@ -68,7 +153,7 @@ function status(t){
 }
 function rows(tasks){
  return tasks.length?`<div class="table" role="table" aria-label="Задачи">
-  <div role="row" class="tr th"><span role="columnheader">Задача</span><span role="columnheader">Помощник</span><span role="columnheader">Статус</span><span role="columnheader" title="По Москве">Время, мск</span><span></span></div>
+  <div role="row" class="tr th"><span role="columnheader">Задача</span><span role="columnheader">Инструмент</span><span role="columnheader">Статус</span><span role="columnheader" title="По Москве">Время, мск</span><span></span></div>
   ${tasks.map(t=>`<a href="${href(t)}" class="tr record" data-result="true">
   <span class="taskname"><span class="tile c${t.m}">${icon(modules[t.m].icon,18)}</span><span class="tasklabel" title="${esc(t.title)}">${esc(t.title)}${route==='history'&&t.demo?'<small>Демо</small>':''}</span></span>
   <span class="who">${modules[t.m].name}</span><span class="state">${status(t)}</span>
@@ -84,15 +169,13 @@ function home(){
  return `<div class="pagehead"><div><h1>Панель управления</h1>
  <div class="summary">${button('all',count(n),'','subtle')}${button('all',(n-wait)+' готово','','subtle ready','data-s="done"')}${button('all',wait+' на проверке','','subtle waiting','data-s="review"')}</div>
  </div>${button('new','Новая задача','plus','btn primary')}</div>
- <div class="cards">${modules.map((m,i)=>`<a href="#${m.id}" class="card c${i}">
- <canvas width="708" height="420" data-shape="${i}" aria-hidden="true"></canvas>
- <div class="cardcopy"><h3>${m.name}</h3><span>${m.desc}</span></div></a>`).join('')}</div>
+ ${groupedCards()}
  ${recent()}`
 }
 function history(){
  return `<div class="pagehead"><h1>История задач</h1>${button('new','Новая задача','plus','btn primary')}</div>
  <div class="filters"><label class="find">${icon('search')}<input autocomplete="off" type="search" aria-label="Поиск по задачам" placeholder="Поиск по задачам" id="filterQ" value="${esc(filter.q)}" maxlength="160"></label>
- ${select('filterM','Помощник',option('all','Все помощники',filter.m)+modules.map((m,i)=>option(i,m.name,filter.m)).join(''))}
+ ${select('filterM','Инструмент',option('all','Все инструменты',filter.m)+modules.map((m,i)=>option(i,m.name,filter.m)).join(''))}
  ${select('filterS','Статус',[['all','Все статусы'],['review','На проверке'],['done','Готово']].map(([i,n])=>option(i,n,filter.s)).join(''))}
  ${select('filterT','Источник',[['all','Все задачи'],['own','Мои задачи'],['demo','Демо']].map(([i,n])=>option(i,n,filter.type)).join(''))}
  ${tiny('resetfilter','Сбросить фильтры','rotate-ccw')}</div><div id="histbody"></div>`
@@ -104,6 +187,7 @@ function filterRows(){
 }
 const titleInput=(title,placeholder)=>`<label class="field">Название<input autocomplete="off" maxlength="120" type="text" id="tasktitle" value="${esc(title)}" placeholder="${placeholder}"></label>`
 function forms(m,t){
+ if(m>=4)return businessForm(m,t)
  const val=t?.input??''
  let h=''
  if(m===0)h=`${titleInput(t?.title,'Определится по тексту')}<label class="field">Текст обращения<textarea autocomplete="off" maxlength="5000" rows="8" id="body" placeholder="Например, не получается войти в кабинет. Код подтверждения не приходит…">${esc(val)}</textarea></label>`
@@ -130,6 +214,7 @@ function forms(m,t){
 }
 function getRecord(id){return [...db.sources,...library].find(x=>x.id===id)}
 function output(m,t){
+ if(m>=4)return businessOutput(m,t)
  if(!t)return `<div class="blank c${m}"><div class="bigicon">${icon(modules[m].icon,31)}</div><h3>${['Здесь появится черновик','Здесь появятся данные','Здесь появятся источники','Здесь появится разбор'][m]}</h3><p>${['Введите сообщение или выберите пример. Помощник определит тему и приоритет.','Загрузите файл или возьмите пример. Можно будет сверить и исправить каждое поле.','Задайте вопрос или выберите готовый. К каждому совпадению можно открыть исходный материал.','Выберите одну или несколько анкет. По каждому критерию появится цитата или вопрос для уточнения.'][m]}</p></div>`
  const r=t.result
  if(m===0)return `<div class="facts">${[['Тема',r.topic],['Отдел',r.team],['Приоритет',r.priority]].map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
@@ -153,7 +238,7 @@ function workspace(m,t){
  ${clipBar(m)}
  <section class="workspace c${m}">${forms(m,t)}
  <div class="panel result" id="output" tabindex="-1">
- <div class="panelhead"><h2>Результат</h2>${t?status(t):''}</div>
+ <div class="panelhead"><h2>${m>=4&&!t?'Что вы получите':'Результат'}</h2>${t?status(t):''}</div>
  ${t?`<div class="meta">${t.demo?'Пример · ':''}${formatTime(t.at,true)} мск${t.checkedAt?' · Проверено '+formatTime(t.checkedAt,true):''}</div>`:''}
  ${output(m,t)}
  ${t?`<div class="export">${button('download','Скачать результат','download','textbtn')}${tiny('delete','Удалить задачу','trash-2')}</div>`:''}
@@ -170,6 +255,8 @@ function render(){
  layout(member>=0?workspace(member,current):route==='reports'?reportScreen(id,kind,idx):route==='history'?history():home())
  if(isFilm){historyReplace('#'+page);showClip(member,id)}
  if(route==='home')paint()
+ if(route==='reports'&&idx!==undefined&&matchMedia('(max-width: 930px)').matches)$('#selection')?.scrollIntoView({block:'start'})
+ if(member>=4&&current&&focusResult&&!matchMedia('(max-width: 930px)').matches)$('#output').scrollIntoView({block:'nearest'})
  if(route==='history')filterRows()
  if(member===1)dropzone()
  if(member===3)checkAllText()
@@ -214,6 +301,7 @@ function dropzone(){
 function startTask(e){
  if(e.target.id!=='form')return
  e.preventDefault()
+ if(member>=4)return runBiz()
  let input=$('#body')?.value.trim()
  if(member===3){
    const indices=$$('input[name=p]:checked').map(x=>+x.value)
@@ -239,6 +327,7 @@ function confirmReview(){
  }
 }
 function textResult(t){
+ if(t.m>=4)return businessText(t)
  const r=t.result
  if(t.m===0)return [r.topic,r.team,r.priority,r.draft].join('\n\n')
  if(t.m===1)return fieldNames.map((x,i)=>x+' — '+(r.fields[i]||'Не найдено')).join('\n')
@@ -305,6 +394,8 @@ function help(){
  <p><b>Документы.</b> Поиск реквизитов по правилам. Файлы до 5 МБ и 50 000 знаков. У PDF до 40 страниц нужен текстовый слой. Сканирование, изображения, таблицы сложной структуры и защищённые файлы могут не прочитаться.</p>
  <p><b>База знаний.</b> Поиск по словам и словарю синонимов. В ответе приводится фрагмент материала. При удалении источника ранее сохранённые выдержки останутся в истории.</p>
  <p><b>Массовый найм.</b> Только вымышленные анкеты. Помощник ищет признаки профессионального опыта и предлагает вопросы для уточнения. Оценок в баллах, ранжирования и решений о найме нет.</p>
+ <h3>Инструменты собственника</h3><p>Все компании, ИНН, сделки и события вымышлены. Расчёты выполняются по введённым значениям и правилам на экране. Внешние базы, проверка фактов, реальные поручения и рассылки в демо отключены. Указанные сроки считаются относительно момента ввода.</p>
+ <p>По кнопке «Примеры» можно выбрать другой сценарий. Сохранение встроенного примера создаёт отдельную запись в «Моих задачах». Изменения своей записи обновляют результат. Чтобы сравнить несколько вариантов, нажмите «Новая задача».</p>
  <h3>Что сохраняется</h3><p>Тексты обрабатываются в памяти открытой страницы. Они удаляются при выходе из демо, перезагрузке или после 15 минут бездействия. Скачанные файлы и скопированный текст остаются у вас. Внешние нейросети, корпоративная почта и кадровые системы не подключены.</p>
  <p>«На проверке» означает, что поля документа или черновик ответа ждут сверки. Откройте результат и нажмите «Сохранить проверку».</p></div>`)
 }
@@ -312,7 +403,7 @@ function confirmAction(title,text,action,label,id=''){
  dialog(title,'<p>'+esc(text)+'</p><div class="actions">'+button(action,label,null,'btn danger','data-id="'+id+'"')+button('close','Отмена')+'</div>')
 }
 function searchBox(){
- dialog('Поиск задач',`<label class="find">${icon('search')}<input autocomplete="off" type="search" id="query" placeholder="Название, текст или помощник" aria-label="Поиск" maxlength="160"></label><div id="matches"></div>`)
+ dialog('Поиск задач',`<label class="find">${icon('search')}<input autocomplete="off" type="search" id="query" placeholder="Название, текст или инструмент" aria-label="Поиск" maxlength="160"></label><div id="matches"></div>`)
  $('#query').focus();searchList('')
 }
 function searchList(q){
@@ -325,10 +416,21 @@ document.addEventListener('input',e=>{
  let target=e.target
  if(target.id==='filterQ'){filter.q=target.value;limit=25;filterRows()}
  if(target.id==='query')searchList(target.value)
- if(target.closest('#form'))setError('')
+ if(target.closest('#form')){setError('');if(member>=4)dirtyBiz()}
 })
 document.addEventListener('change',e=>{
  const target=e.target
+ if(target.id==='switchreport'&&target.value)return go('#reports/'+target.value+'/'+(location.hash.split('/')[2]==='own'?'own':'samples'))
+ if(target.id==='v-area'){
+   const prev=db.tasks.find(r=>!r.demo&&r.m===7&&r.input.area===target.value)
+   if(prev){
+     for(const f of definition(7).fields)$('#v-'+f.key).value=prev.input[f.key]
+     dirtyBiz()
+     return
+   }
+   return chooseBiz(target.selectedIndex)
+ }
+ if(target.id==='v-firm')return chooseBiz(target.selectedIndex)
  if(target.id==='file')upload(target.files[0])
  if(target.id==='job'){
    job=+target.value
@@ -358,6 +460,8 @@ document.addEventListener('click',async e=>{
  if(!b)return
  const {action:a,i,id,m,s}=b.dataset
  switch(a){
+ case 'bizsamples':examplesBiz();break
+ case 'bizexample':chooseBiz(+i);break
  case 'movie':showClip(+m,b.dataset.clip);break
  case 'downloadreport':downloadReport();break
  case 'share':{
@@ -413,7 +517,7 @@ function showClip(m,type){
  const url='/bx-demo/media/'+mod.id+'-'+type
  const label=type==='guide'?'Как пользоваться':'Как читать отчёт'
  dialog(mod.name+' · '+label,`<video controls autoplay playsinline preload="metadata" poster="${url}.jpg" src="${url}.mp4" aria-label="${esc(label)}"></video>
- <div class="actions"><a href="#${type==='guide'?mod.id:'reports/'+mod.id}" class="btn primary">${type==='guide'?'Попробовать':'Открыть отчёт'}</a>
+ <div class="actions"><a href="#${type==='guide'?mod.id:'reports/'+mod.id+'/samples'}" class="btn primary">${type==='guide'?'Попробовать':'Открыть отчёт'}</a>
  <a href="/contact" class="btn">Обсудить внедрение</a>
  <a class="textbtn" href="${url}.mp4" download>Скачать MP4</a></div>`,'movie')
 }
@@ -422,7 +526,7 @@ function clipBar(m){
  ${button('share','Ссылка на инструмент','copy','textbtn',`data-m="${m}"`)}</div>`
 }
 function callToAction(m){
- return `<div class="talk c${m}"><div><h3>${['Хотите разобрать поток обращений?','Нужна проверка ваших документов?','Хотите подключить свои регламенты?','Хотите обсудить критерии своей вакансии?'][m]}</h3><p>Обсудим с вами рабочий процесс и задачу для пилотного запуска.</p></div><a class="btn" href="/contact">Обсудить внедрение</a></div>`
+ return `<div class="talk c${m}"><div><h3>${['Хотите разобрать поток обращений?','Нужна проверка ваших документов?','Хотите подключить свои регламенты?','Хотите обсудить критерии своей вакансии?'][m]||modules[m].cta}</h3><p>Обсудим с вами рабочий процесс и задачу для пилотного запуска.</p></div><a class="btn" href="/contact">Обсудить внедрение</a></div>`
 }
 function reportScreen(id,kind,idx){
  let m=modules.findIndex(x=>x.id===id)
@@ -436,15 +540,15 @@ function reportScreen(id,kind,idx){
  const shown=stats[selected].items
  const max=Math.max(1,...groups.map(g=>g[1]))
  const routeTo=(x,y)=>'<a class="tab '+(y?'sel':'')+'" href="'+x+'">'
- return `<div class="reportpage c${m}"><div class="pagehead space"><div><h1>Отчёты</h1><p>Выберите показатель, чтобы открыть связанные задачи.</p></div>
+ return `<div class="reportpage c${m}"><div class="pagehead space"><div><h1>Отчёты</h1><p>${modules[m].name}. Выберите показатель, чтобы открыть связанные задачи.</p></div>
  <a class="btn primary" href="#${modules[m].id}">Открыть инструмент</a></div>
- <div class="segments">${modules.map((x,i)=>routeTo('#reports/'+x.id+'/'+scope,i===m)+sym(i)+x.name+'</a>').join('')}</div>
+ ${reportNavigation(m,scope)}
  <div class="reporthead"><div class="segments scope">${routeTo(base+'/samples',!own)}Примеры</a>${routeTo(base+'/own',own)}Мои задачи</a></div>
  ${button('movie','Видео об отчёте · 0:30','eye','textbtn',`data-m="${m}" data-clip="report"`)}</div>
  <div class="stats">${stats.map((s,i)=>`<a href="${base}/${scope}/${i}" class="stat ${selected===i?'sel':''}"><span>${s.label}</span><b>${s.total}</b></a>`).join('')}</div>
- ${set.length?`<div class="breakdown"><div><h3>${['По отделам','По виду документа','Результаты поиска','По всем критериям'][m]}</h3>
- ${groups.map(([label,value])=>`<div class="bar"><span>${esc(label)}</span><div><i style="width:${value*100/max}%"></i></div><b>${value}</b></div>`).join('')}</div><p>${note}</p></div>
- <div class="sectionhead"><h2>${stats[selected].label}</h2>${button('downloadreport','Скачать отчёт','download','textbtn')}</div>
+ ${set.length?`<div class="breakdown ${m===7?'rates':''}"><div><h3>${['По отделам','По виду документа','Результаты поиска','По всем критериям'][m]||modules[m].chart}</h3>
+ ${groups.map(([label,value])=>`<div class="bar"><span>${esc(label)}</span><div><i style="width:${Math.max(0,value*100/max)}%"></i></div><b>${fmt(value)}${m===7?' %':''}</b></div>`).join('')}</div><p>${note}</p></div>
+ <div id="selection" class="sectionhead"><h2>${stats[selected].label}</h2>${button('downloadreport','Скачать отчёт','download','textbtn')}</div>
  ${shown.length?`<div class="table">${shown.map(t=>`<a class="reportrow" href="${href(t)}" data-result="true"><div>${esc(t.title)}<small>${esc(lineFor(t))}</small></div>${status(t)}${icon('chevron-right')}</a>`).join('')}</div>`:'<div class="empty compact">Нет задач с таким условием</div>'}`:
  `<div class="empty compact"><h3>${own?'В этом разделе пока нет ваших задач':'Примеры скрыты'}</h3><a href="#${modules[m].id}" class="btn">Открыть инструмент</a></div>`}${callToAction(m)}</div>`
 }

@@ -339,10 +339,10 @@ function sergey(){
     <div class="panel profileVisual"><div class="profileMonogram" aria-hidden="true">СС</div><h2>Сергей<br>Савинов</h2><p>Предприниматель.<br>Соучредитель сети «С.С.С.Р.».<br>Член правления Национального фитнес-сообщества.<br>Управляющий партнёр BX.</p><div class="profileRole">Опыт собственника</div></div>
     <div class="panel profileContent"><div class="eyebrow">ПРЕДПРИНИМАТЕЛЬ И УПРАВЛЕНЕЦ</div><h1>Знает бизнес со стороны собственника.</h1><p class="lead">Сергей Савинов — соучредитель сети фитнес-клубов «С.С.С.Р.» и член правления Национального фитнес-сообщества. Его предпринимательская практика объединяет развитие клубного бизнеса, поставки оборудования Fiton / Power Trend и создание BX — системы поддержки решений собственника.</p><p class="muted">В центре этой работы — экономика проекта, продажи, команда и ответственность за вложенные деньги. В автоспорте Сергей выступает за Owl Garage; в 2026 году стал чемпионом России по дрэг-рейсингу в классе 4.5.</p>${actions('/contact','ОБСУДИТЬ ЗАДАЧУ','/projects','ПОСМОТРЕТЬ ПРОЕКТЫ')}</div>
   </div></section>
-  <section class="section" aria-labelledby="industry-role-title"><div class="shell"><div class="panel storyLead"><div class="eyebrow">РОЛЬ В ОТРАСЛИ</div><h2 id="industry-role-title">В числе лидеров российской фитнес-индустрии.</h2><p>Сергей Савинов — представитель предпринимательской элиты российской фитнес-индустрии. За этим стоят опыт создания и развития сети «С.С.С.Р.» и работа в составе правления Национального фитнес-сообщества.</p><p>Национальное фитнес-сообщество объединяет операторов фитнес-отрасли России, представляет интересы профессионального сообщества и развивает диалог бизнеса с органами власти. Членство в правлении дополняет практический опыт Сергея отраслевым взглядом на задачи и перспективы рынка.</p><div class="actions"><a class="btn ghost" href="https://nationalfitness.ru/" target="_blank" rel="noopener noreferrer">Состав правления на сайте сообщества ↗</a></div></div></div></section>
+  <section class="section" aria-labelledby="industry-role-title"><div class="shell"><div class="panel storyLead"><div class="eyebrow">РОЛЬ В ОТРАСЛИ</div><h2 id="industry-role-title">В числе лидеров российской фитнес-индустрии.</h2><p>Сергей Савинов — представитель предпринимательской элиты российской фитнес-индустрии. За этим стоят опыт создания и развития сети «С.С.С.Р.» и работа в составе правления Национального фитнес-сообщества.</p><p>Национальное фитнес-сообщество объединяет операторов фитнес-отрасли России, представляет интересы профессионального сообщества и развивает диалог бизнеса с органами власти. Членство в правлении дополняет практический опыт Сергея отраслевым взглядом на задачи и перспективы рынка.</p><div class="actions"><a class="btn ghost" href="https://nationalfitness.ru/" target="_blank" rel="noopener noreferrer">Состав правления на сайте сообщества<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div></div></section>
   <section class="section"><div class="shell"><div class="sectionHead"><div><div class="eyebrow">ПРЕДПРИНИМАТЕЛЬСКИЙ ПУТЬ</div><h2>Проекты, за которыми стоит практика.</h2></div><p class="sectionIntro">Клубный бизнес, оборудование и инструменты управления — три стороны опыта, который Сергей приносит в работу BX.</p></div><div class="roleGrid">
-    <article class="panel roleCard"><div class="eyebrow">СОУЧРЕДИТЕЛЬ</div><h3>Сеть фитнес-клубов «С.С.С.Р.»</h3><p>Участие в создании и развитии Сети Спортивных Сооружений России. Практика сетевого бизнеса, где решения о продажах, расходах, команде и качестве сервиса связаны с экономикой каждого клуба.</p><p style="margin-top:16px"><a class="btn ghost" href="https://fithitcompany.ru/wp-content/uploads/2025/04/Spisok-uchastnikov-Plenarnogo-zasedaniya_16.04.pdf" target="_blank" rel="noopener noreferrer">Профиль на съезде отрасли, 2025 ↗</a></p></article>
-    <article class="panel roleCard"><div class="eyebrow">ОПЫТ РАЗВИТИЯ СЕТЕЙ</div><h3>Проекты «Зебры»</h3><p>В профессиональном пути Сергея — работа с сетью «Зебра». В материалах отраслевого съезда 2015 года он представлен как соучредитель и управляющий проектами «Зебры» и «С.С.С.Р.».</p><p style="margin-top:16px"><a class="btn ghost" href="https://www.sovsport.ru/lifestyle/articles/865829-v-moskve-sostojalsja-s-ezd-specialistov-po-fitnesu" target="_blank" rel="noopener noreferrer">Публикация «Советского спорта» ↗</a></p></article>
+    <article class="panel roleCard"><div class="eyebrow">СОУЧРЕДИТЕЛЬ</div><h3>Сеть фитнес-клубов «С.С.С.Р.»</h3><p>Участие в создании и развитии Сети Спортивных Сооружений России. Практика сетевого бизнеса, где решения о продажах, расходах, команде и качестве сервиса связаны с экономикой каждого клуба.</p><p style="margin-top:16px"><a class="btn ghost" href="https://fithitcompany.ru/wp-content/uploads/2025/04/Spisok-uchastnikov-Plenarnogo-zasedaniya_16.04.pdf" target="_blank" rel="noopener noreferrer">Профиль на съезде отрасли, 2025<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a></p></article>
+    <article class="panel roleCard"><div class="eyebrow">ОПЫТ РАЗВИТИЯ СЕТЕЙ</div><h3>Проекты «Зебры»</h3><p>В профессиональном пути Сергея — работа с сетью «Зебра». В материалах отраслевого съезда 2015 года он представлен как соучредитель и управляющий проектами «Зебры» и «С.С.С.Р.».</p><p style="margin-top:16px"><a class="btn ghost" href="https://www.sovsport.ru/lifestyle/articles/865829-v-moskve-sostojalsja-s-ezd-specialistov-po-fitnesu" target="_blank" rel="noopener noreferrer">Публикация «Советского спорта»<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a></p></article>
     <article class="panel roleCard"><div class="eyebrow">СОБСТВЕННЫЙ БИЗНЕС</div><h3>Fiton / Power Trend</h3><p>Поставки силового, кардио- и пилатес-оборудования для клубов. Задачи собственника здесь — ассортимент, закупки и логистика, ценообразование, продажи и сервис.</p><p style="margin-top:16px"><a class="btn ghost" href="/projects/fiton">Подробнее о направлении →</a></p></article>
     <article class="panel roleCard"><div class="eyebrow">УПРАВЛЯЮЩИЙ ПАРТНЁР</div><h3>BX — система решений собственника</h3><p>Проект объединяет предпринимательский опыт и анализ с помощью ИИ. Его задача — помочь собственнику разобраться в экономике бизнеса, проверить гипотезы и определить последовательность действий.</p><p style="margin-top:16px"><a class="btn ghost" href="/about">Как устроен BX →</a></p></article>
   </div></div></section>
@@ -351,7 +351,7 @@ function sergey(){
     <article class="panel evidenceCard"><h3>Продажи и продукт</h3><p>Как связаны спрос, предложение, скидки и доходность. Какие изменения стоит проверить до масштабных вложений.</p></article>
     <article class="panel evidenceCard"><h3>Команда и исполнение</h3><p>Кто отвечает за решение, какие ресурсы нужны и как проверить, что изменения дали результат.</p></article>
   </div></div></section>
-  <section class="section"><div class="shell"><div class="panel storyLead"><div class="eyebrow">АВТОСПОРТ · OWL GARAGE</div><h3>Чемпион России по дрэг-рейсингу.</h3><p>Более десяти лет Сергей участвует в дрэг-рейсинге. В сезоне 2026 года он завоевал титул чемпиона России в классе 4.5. Победа на заключительном этапе стала второй за сезон и определила итог чемпионата.</p><p>Автоспорт — отдельная важная часть его жизни: работа с командой, подготовка техники и личная ответственность за действия на трассе.</p><div class="actions"><a class="btn ghost" href="https://www.infosport.ru/news/10-09-2026-stali-izvestni-imena-chempionov-rdrc-2026-goda" target="_blank" rel="noopener noreferrer">Итоги чемпионата России 2026 ↗</a></div></div></div></section>
+  <section class="section"><div class="shell"><div class="panel storyLead"><div class="eyebrow">АВТОСПОРТ · OWL GARAGE</div><h3>Чемпион России по дрэг-рейсингу.</h3><p>Более десяти лет Сергей участвует в дрэг-рейсинге. В сезоне 2026 года он завоевал титул чемпиона России в классе 4.5. Победа на заключительном этапе стала второй за сезон и определила итог чемпионата.</p><p>Автоспорт — отдельная важная часть его жизни: работа с командой, подготовка техники и личная ответственность за действия на трассе.</p><div class="actions"><a class="btn ghost" href="https://www.infosport.ru/news/10-09-2026-stali-izvestni-imena-chempionov-rdrc-2026-goda" target="_blank" rel="noopener noreferrer">Итоги чемпионата России 2026<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div></div></section>
   <section class="section"><div class="shell"><div class="sectionHead"><div><div class="eyebrow">РОЛЬ В BX</div><h2>Что Сергей делает лично.</h2></div><p class="sectionIntro">Технология ускоряет анализ, но ключевое доверие и ответственность остаются человеческими.</p></div><div class="roleGrid">
     ${[['Формулирует вопрос собственника','Отделяет симптом от решения, которое действительно влияет на капитал и свободный денежный поток.'],['Проводит ключевые интервью','Собственник, генеральный директор, финансовый и коммерческий контур.'],['Защищает итоговое решение','Объясняет не только что делать, но и почему альтернативы слабее.'],['Имеет право отказаться','Проект не принимается, если клиент не даёт данные, полномочия или требует необоснованной гарантии.']].map(x=>`<div class="panel roleCard"><div class="eyebrow">ОТВЕТСТВЕННОСТЬ</div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}
   </div></div></section>
@@ -416,43 +416,48 @@ function methodology(){
 
 function tools(){
  setPagePhoto('automation');
- setMeta('Инструменты BX — четыре ИИ-помощника для бизнеса','Разберите обращение, проверьте документ, найдите ответ по регламенту или подготовьте вопросы к интервью. Интерактивная демоверсия и отчёты без регистрации.');
+ setMeta('Инструменты BX — демоверсии для бизнеса','Попробуйте 11 инструментов BX для работы с обращениями, документами, продажами и решениями собственника. Примеры, видео и отчёты без регистрации.');
  const suite=[
   ['inbox','Обращения','Определите, кому передать запрос клиента. Проверьте приоритет и черновик ответа.','Какие обращения ждут проверки?'],
   ['docs','Документы','Загрузите тестовый счёт или договор. Сверьте сумму, срок и контрагента с оригиналом.','Какие реквизиты пропущены?'],
   ['knowledge','База знаний','Задайте вопрос о правилах компании. Откройте ответ вместе с фрагментом регламента.','Где не хватает источников?'],
-  ['hiring','Массовый найм','Разберите опыт по тестовым анкетам. Получите вопросы для интервью без рейтинга соискателей.','Что уточнить на интервью?']
+  ['hiring','Массовый найм','Разберите опыт по тестовым анкетам. Получите вопросы для интервью без рейтинга соискателей.','Что уточнить на интервью?'],
+  ['company','Компания и её рынок','Сравните рентабельность продаж с рынком на примере компании с вымышленным ИНН.','Кто ниже ориентира?','/company-check.html','Проверка по ИНН'],
+  ['scan','Быстрая диагностика','Ответьте на восемь вопросов о бизнесе. Определите, что стоит проверить в первую очередь.','Какие сигналы повторяются?','/quick-scan','Пошаговая анкета'],
+  ['result','Пример результата','Посчитайте, сколько денег можно высвободить из запасов и неоплаченных счетов.','Где остаются деньги?','/sample-report','Посмотреть разбор BX'],
+  ['owner','Кабинет собственника','Сопоставьте план и факт. Посмотрите, какие направления отстают и кто за них отвечает.','Какие направления в зоне риска?','/portal-demo','Обзор кабинета'],
+  ['boardroom','Boardroom','Ведите реестр решений. Назначьте ответственного, задайте срок и проверьте исполнение.','У каких решений прошёл срок?'],
+  ['radar','BX-радар','Проверьте рыночный сигнал. Узнайте, каких сведений о событии не хватает для разговора с клиентом.','Какие сигналы проверить?'],
+  ['crm','CRM · Сделки','Добавьте сделку, измените её этап и назначьте следующий контакт. Проверьте сроки и сумму открытых сделок.','Какие контакты просрочены?']
  ];
- app.innerHTML = `<link rel="stylesheet" href="/bx-demo/catalog.css?v=1">
+ const drawCards=(first,end)=>`<div class="bxTools ${first===8?'bxThree':''}">
+   ${suite.slice(first,end).map(([id,name,desc,question,original,caption],j)=>`<article class="bxItem item${j+first}">
+    <a class="bxMain" href="/tools/demo#${id}"><img width="472" height="280" src="/bx-demo/media/${id}.webp" alt=""><h2>${name}</h2><p>${desc}</p></a>
+    <a class="bxTry" href="/tools/demo#${id}" aria-label="Попробовать инструмент «${name}»">Попробовать</a>
+    <div class="bxFilms">${[['guide','Как пользоваться'],['report','Как читать отчёт']].map(([type,title])=>`<a href="/tools/demo#${id}/${type}" class="bxWatch" data-clip="${type}" data-pick="${j+first}" aria-label="${name}. ${title}, 30 секунд"><i></i>${title}<span>0:30</span></a>`).join('')}</div>
+    <a class="bxSample" href="/tools/demo#reports/${id}/samples">${question}</a>
+    ${original?`<a class="bxSource" href="${original}">${caption}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a>`:''}
+   </article>`).join('')}
+  </div>`;
+ app.innerHTML = `<link rel="stylesheet" href="/bx-demo/catalog.css?v=2">
  <section class="shell bxShelf" id="assistants">
   <div class="bxIntro">
    <div><div class="eyebrow">Инструменты для бизнеса</div>
-    <h1>ИИ-помощники BX</h1>
-    <p>Попробуйте четыре рабочих сценария без регистрации. Начните с примера, измените данные и откройте отчёт.</p>
+    <h1>Инструменты BX</h1>
+    <p>Попробуйте 11 инструментов без регистрации. Измените данные в примере и посмотрите, как изменится отчёт.</p>
    </div>
-   <div class="bxIntroActions"><a class="btn primary" href="/tools/demo">Открыть общую панель</a><a href="#diagnostics">Диагностика и другие инструменты</a></div>
+   <div class="bxIntroActions"><a class="btn primary" href="/tools/demo">Открыть общую панель</a></div>
   </div>
-  <div class="bxTools">
-   ${suite.map(([id,name,desc,question],i)=>`<article class="bxItem item${i}">
-    <a class="bxMain" href="/tools/demo#${id}"><img width="472" height="280" src="/bx-demo/media/${id}.webp" alt=""><h2>${name}</h2><p>${desc}</p></a>
-    <a class="bxTry" href="/tools/demo#${id}" aria-label="Попробовать инструмент «${name}»">Попробовать</a>
-    <div class="bxFilms">${[['guide','Как пользоваться'],['report','Как читать отчёт']].map(([type,title])=>`<a href="/tools/demo#${id}/${type}" class="bxWatch" data-clip="${type}" data-pick="${i}" aria-label="${name}. ${title}, 30 секунд"><i></i>${title}<span>0:30</span></a>`).join('')}</div>
-    <a class="bxSample" href="/tools/demo#reports/${id}/samples">${question}</a>
-   </article>`).join('')}
+  <div class="bxJump" role="navigation" aria-label="Разделы каталога">
+   <a href="#support">ИИ-помощники <b>4</b></a><a href="#diagnostics">Диагностика и управление <b>4</b></a><a href="#sales">Решения и продажи <b>3</b></a>
   </div>
+  <div class="bxGroup" id="support"><h2>ИИ-помощники</h2>${drawCards(0,4)}</div>
+  <div class="bxGroup" id="diagnostics"><h2>Диагностика и управление</h2>${drawCards(4,8)}</div>
+  <div class="bxGroup" id="sales"><h2>Решения и продажи</h2>${drawCards(8,11)}</div>
   <div class="bxPrivacy"><p><b>Демо работает в браузере.</b> Используйте только вымышленные данные. Введённые материалы удалятся при выходе, обновлении страницы или через 15 минут бездействия.</p>
    <a class="btn ghost" href="/contact">Обсудить внедрение</a></div>
   <dialog id="bxFilm" aria-labelledby="bxFilmTitle"></dialog>
- </section>
- <section class="section" id="diagnostics"><div class="shell"><div class="sectionHead"><h2>Диагностика и другие инструменты</h2></div><div class="toolsGrid">
-    ${[
-      ['⌕','Компания и её рынок','Проверка по ИНН для всех отраслей, источники финансовых показателей, сравнение компаний и вопросы для экспертного разбора.','/company-check.html'],
-      ['◌','Быстрая диагностика','Предварительные вопросы по деньгам, продажам, управлению и прозрачности бизнеса.','/quick-scan'],
-      ['▤','Пример результата','Как BX объясняет главную проблему, причины, действия и ограничения.','/sample-report'],
-      ['⌘','Кабинет собственника','Демонстрация карты здоровья бизнеса, решений и статуса изменений.','/portal-demo'],
-      ['↗','Boardroom и BX-радар','Реестр решений, задачи, риски и ежедневный контур собственника.','/about']
-    ].map(x=>`<a class="panel toolCard" href="${x[3]}"><div class="toolIcon">${x[0]}</div><h3>${x[1]}</h3><p>${x[2]}</p><span class="arrow">Открыть →</span></a>`).join('')}
-  </div></div></section>`;
+ </section>`;
   if(serverRender)return;
   const film=document.getElementById('bxFilm');
   if(!film||typeof film.showModal!=='function')return;

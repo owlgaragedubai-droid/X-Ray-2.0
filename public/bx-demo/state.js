@@ -1,7 +1,9 @@
-import {modules,messages,samples,queries,ticket,extract,lookup,evaluate,jobs} from './core.js'
+import {business,evaluateBusiness,sampleInput} from './business.js?v=2'
+import {modules,messages,samples,queries,ticket,extract,lookup,evaluate,jobs} from './core.js?v=2'
 
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)
 export function makeTask(m,input,meta={}){
+ if(m>=4)return {id:uid(),m,...evaluateBusiness(m,input),at:Date.now(),demo:false}
  let title=meta.title?.trim(),result,review=false
  switch(m){
  case 0:
@@ -35,6 +37,11 @@ function initial(){
    if(m<2&&!review)t.checkedAt=t.at+60000
    return t
  })
+ business.forEach((d,i)=>d.samples.forEach((v,j)=>{
+   const t=makeTask(i+4,sampleInput(i+4,j))
+   t.demo=true;t.at-=(1350+i*85+j*10)*60000
+   tasks.push(t)
+ }))
  return {tasks,sources:[]}
 }
 export function read(){return initial()}
