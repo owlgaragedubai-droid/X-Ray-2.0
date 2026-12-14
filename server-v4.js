@@ -21,7 +21,9 @@ const port = process.env.PORT || 10000;
 const siteOrigin = 'https://bx-ray.com';
 const editorial = loadContent(__dirname);
 
+const { serveDemo } = require('./bx-demo-http');
 const mime = {
+  '.mjs':'application/javascript; charset=utf-8',
   '.html':'text/html; charset=utf-8',
   '.css':'text/css; charset=utf-8',
   '.js':'application/javascript; charset=utf-8',
@@ -410,6 +412,7 @@ http.createServer(async (req,res)=>{
     const suffix=(req.url||'').includes('?')?'?'+(req.url||'').split('?').slice(1).join('?'):'';
     res.writeHead(308,{'Location':(urlPath==='/index.html'?'/':urlPath==='/solutions/xray'?'/xray':urlPath)+suffix});return res.end();
   }
+  if(serveDemo(req,res,urlPath))return;
   if(urlPath==='/robots.txt'){
     res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=300'});
     return res.end('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /leads\nDisallow: /analytics\nDisallow: /radar\nDisallow: /crm-demo\nDisallow: /demo/\nDisallow: /portal-demo\nSitemap: '+siteOrigin+'/sitemap.xml\n');

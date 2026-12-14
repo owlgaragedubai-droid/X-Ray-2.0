@@ -415,9 +415,36 @@ function methodology(){
 }
 
 function tools(){
-  setMeta('Инструменты BX','Проверка компании по ИНН, быстрая диагностика, демонстрационный отчёт и кабинет собственника.');
-  app.innerHTML = pageHero('ИНСТРУМЕНТЫ','Инструменты для решений собственника.','Инструменты помогают начать разговор и собрать предварительную картину. Полноценное решение требует данных компании и интервью.',actions('/company-check.html','ПРОВЕРИТЬ ПО ИНН','/quick-scan','БЫСТРАЯ ДИАГНОСТИКА')) + `
-  <section class="section"><div class="shell"><div class="toolsGrid">
+ setPagePhoto('automation');
+ setMeta('Инструменты BX — четыре ИИ-помощника для бизнеса','Разберите обращение, проверьте документ, найдите ответ по регламенту или подготовьте вопросы к интервью. Интерактивная демоверсия и отчёты без регистрации.');
+ const suite=[
+  ['inbox','Обращения','Определите, кому передать запрос клиента. Проверьте приоритет и черновик ответа.','Какие обращения ждут проверки?'],
+  ['docs','Документы','Загрузите тестовый счёт или договор. Сверьте сумму, срок и контрагента с оригиналом.','Какие реквизиты пропущены?'],
+  ['knowledge','База знаний','Задайте вопрос о правилах компании. Откройте ответ вместе с фрагментом регламента.','Где не хватает источников?'],
+  ['hiring','Массовый найм','Разберите опыт по тестовым анкетам. Получите вопросы для интервью без рейтинга соискателей.','Что уточнить на интервью?']
+ ];
+ app.innerHTML = `<link rel="stylesheet" href="/bx-demo/catalog.css?v=1">
+ <section class="shell bxShelf" id="assistants">
+  <div class="bxIntro">
+   <div><div class="eyebrow">Инструменты для бизнеса</div>
+    <h1>ИИ-помощники BX</h1>
+    <p>Попробуйте четыре рабочих сценария без регистрации. Начните с примера, измените данные и откройте отчёт.</p>
+   </div>
+   <div class="bxIntroActions"><a class="btn primary" href="/tools/demo">Открыть общую панель</a><a href="#diagnostics">Диагностика и другие инструменты</a></div>
+  </div>
+  <div class="bxTools">
+   ${suite.map(([id,name,desc,question],i)=>`<article class="bxItem item${i}">
+    <a class="bxMain" href="/tools/demo#${id}"><img width="472" height="280" src="/bx-demo/media/${id}.webp" alt=""><h2>${name}</h2><p>${desc}</p></a>
+    <a class="bxTry" href="/tools/demo#${id}" aria-label="Попробовать инструмент «${name}»">Попробовать</a>
+    <div class="bxFilms">${[['guide','Как пользоваться'],['report','Как читать отчёт']].map(([type,title])=>`<a href="/tools/demo#${id}/${type}" class="bxWatch" data-clip="${type}" data-pick="${i}" aria-label="${name}. ${title}, 30 секунд"><i></i>${title}<span>0:30</span></a>`).join('')}</div>
+    <a class="bxSample" href="/tools/demo#reports/${id}/samples">${question}</a>
+   </article>`).join('')}
+  </div>
+  <div class="bxPrivacy"><p><b>Демо работает в браузере.</b> Используйте только вымышленные данные. Введённые материалы удалятся при выходе, обновлении страницы или через 15 минут бездействия.</p>
+   <a class="btn ghost" href="/contact">Обсудить внедрение</a></div>
+  <dialog id="bxFilm" aria-labelledby="bxFilmTitle"></dialog>
+ </section>
+ <section class="section" id="diagnostics"><div class="shell"><div class="sectionHead"><h2>Диагностика и другие инструменты</h2></div><div class="toolsGrid">
     ${[
       ['⌕','Компания и её рынок','Проверка по ИНН для всех отраслей, источники финансовых показателей, сравнение компаний и вопросы для экспертного разбора.','/company-check.html'],
       ['◌','Быстрая диагностика','Предварительные вопросы по деньгам, продажам, управлению и прозрачности бизнеса.','/quick-scan'],
@@ -426,7 +453,25 @@ function tools(){
       ['↗','Boardroom и BX-радар','Реестр решений, задачи, риски и ежедневный контур собственника.','/about']
     ].map(x=>`<a class="panel toolCard" href="${x[3]}"><div class="toolIcon">${x[0]}</div><h3>${x[1]}</h3><p>${x[2]}</p><span class="arrow">Открыть →</span></a>`).join('')}
   </div></div></section>`;
+  if(serverRender)return;
+  const film=document.getElementById('bxFilm');
+  if(!film||typeof film.showModal!=='function')return;
+  film.addEventListener('close',()=>film.replaceChildren());
+  document.querySelectorAll('.bxWatch').forEach(a=>a.addEventListener('click',e=>{
+    if(e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.button!==0)return;
+    const [id,name]=suite[Number(a.dataset.pick)];
+    const type=a.dataset.clip==='report'?'report':'guide';
+    const url='/bx-demo/media/'+id+'-'+type;
+    const target=type==='guide'?id:'reports/'+id+'/samples';
+    e.preventDefault();
+    film.innerHTML=`<div class="bxFilmHeading"><h3 id="bxFilmTitle">${name} · ${type==='guide'?'Как пользоваться':'Как читать отчёт'}</h3><button aria-label="Закрыть" type="button">×</button></div>
+     <video controls playsinline autoplay poster="${url}.jpg" src="${url}.mp4" aria-labelledby="bxFilmTitle"></video>
+     <div class="bxFilmActions"><a href="/tools/demo#${target}" class="btn primary">${type==='guide'?'Попробовать':'Открыть отчёт'}</a><a class="btn ghost" href="/contact">Обсудить внедрение</a><a class="bxSave" href="${url}.mp4" download>Скачать MP4</a></div>`;
+    film.querySelector('button').onclick=()=>film.close();
+    film.showModal();
+  }));
 }
+
 
 function intelligence(){
   setPagePhoto('reporting');
