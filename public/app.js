@@ -416,7 +416,7 @@ function methodology(){
 
 function tools(){
  setPagePhoto('automation');
- setMeta('Инструменты BX — демоверсии для бизнеса','Семь инструментов для собственника и четыре ИИ-помощника для команды. Примеры, видео и отчёты без регистрации.');
+ setMeta('Инструменты BX — демоверсии для бизнеса','Попробуйте 11 инструментов BX для работы с обращениями, документами, продажами и решениями собственника. Примеры, видео и отчёты без регистрации.');
  const suite=[
   ['inbox','Обращения','Определите, кому передать запрос клиента. Проверьте приоритет и черновик ответа.','Какие обращения ждут проверки?'],
   ['docs','Документы','Загрузите тестовый счёт или договор. Сверьте сумму, срок и контрагента с оригиналом.','Какие реквизиты пропущены?'],
@@ -440,20 +440,20 @@ function tools(){
    </article>`).join('')}
   </div>`;
  app.innerHTML = `<link rel="stylesheet" href="/bx-demo/catalog.css?v=2">
- <section class="shell bxShelf" id="instruments">
+ <section class="shell bxShelf" id="assistants">
   <div class="bxIntro">
    <div><div class="eyebrow">Инструменты для бизнеса</div>
     <h1>Инструменты BX</h1>
-    <p>Семь основных инструментов для диагностики бизнеса, управления и продаж. Попробуйте их на примерах и посмотрите, как меняется отчёт.</p>
+    <p>Попробуйте 11 инструментов без регистрации. Измените данные в примере и посмотрите, как изменится отчёт.</p>
    </div>
    <div class="bxIntroActions"><a class="btn primary" href="/tools/demo">Открыть общую панель</a></div>
   </div>
   <div class="bxJump" role="navigation" aria-label="Разделы каталога">
-   <a href="#diagnostics">Диагностика и управление <b>4</b></a><a href="#sales">Решения и продажи <b>3</b></a><a href="#support">ИИ-помощники <b>4</b></a>
+   <a href="#support">ИИ-помощники <b>4</b></a><a href="#diagnostics">Диагностика и управление <b>4</b></a><a href="#sales">Решения и продажи <b>3</b></a>
   </div>
+  <div class="bxGroup" id="support"><h2>ИИ-помощники</h2>${drawCards(0,4)}</div>
   <div class="bxGroup" id="diagnostics"><h2>Диагностика и управление</h2>${drawCards(4,8)}</div>
   <div class="bxGroup" id="sales"><h2>Решения и продажи</h2>${drawCards(8,11)}</div>
-  <div class="bxGroup" id="support"><h2 id="assistants">ИИ-помощники для команды</h2>${drawCards(0,4)}</div>
   <div class="bxPrivacy"><p><b>Демо работает в браузере.</b> Используйте только вымышленные данные. Введённые материалы удалятся при выходе, обновлении страницы или через 15 минут бездействия.</p>
    <a class="btn ghost" href="/contact">Обсудить внедрение</a></div>
   <dialog id="bxFilm" aria-labelledby="bxFilmTitle"></dialog>

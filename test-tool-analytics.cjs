@@ -7,8 +7,8 @@ const crypto=require('node:crypto');
 const catalog=require('./public/bx-instruments');
 const {createToolAnalytics}=require('./tool-analytics');
 
-test('core tools precede assistants in catalog, page and empty report',async()=>{
-  const keys=['company','scan','result','owner','boardroom','radar','crm','inbox','docs','knowledge','hiring'];
+test('original order is consistent in catalog, page and empty report',async()=>{
+  const keys=['inbox','docs','knowledge','hiring','company','scan','result','owner','boardroom','radar','crm'];
   assert.deepEqual(catalog.map(t=>t.id),keys);
   const html=require('./site-pages').renderPage('/tools').html;
   assert.deepEqual([...html.matchAll(/class="bxTry" href="\/tools\/demo#(\w+)"/g)].map(m=>m[1]),keys);

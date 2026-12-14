@@ -113,8 +113,7 @@ function renderBusiness(r){
  return '<div class="bizvalue">'+esc(r.headline)+'</div><dl class="bizdata">'+r.details.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+
  '</dl><div class="bizaction"><b>Следующий шаг</b><p>'+esc(r.action)+'</p></div>'
 }
-const families=[['Диагностика и управление',4,8],['Решения и продажи',8,11],['ИИ-помощники',0,4]]
-const ordered=families.flatMap(([,a,b])=>Array.from({length:b-a},(_,j)=>a+j))
+const families=[['ИИ-помощники',0,4],['Диагностика и управление',4,8],['Решения и продажи',8,11]]
 function groupedCards(){
  return families.map(([name,from,end])=>'<section class="family"><h2>'+name+'</h2><div class="cards '+(from===8?'trio':'')+'">'+modules.slice(from,end).map((m,j)=>{
    const i=j+from
@@ -177,7 +176,7 @@ function home(){
 function history(){
  return `<div class="pagehead"><h1>История задач</h1>${button('new','Новая задача','plus','btn primary')}</div>
  <div class="filters"><label class="find">${icon('search')}<input autocomplete="off" type="search" aria-label="Поиск по задачам" placeholder="Поиск по задачам" id="filterQ" value="${esc(filter.q)}" maxlength="160"></label>
- ${select('filterM','Инструмент',option('all','Все инструменты',filter.m)+ordered.map(i=>option(i,modules[i].name,filter.m)).join(''))}
+ ${select('filterM','Инструмент',option('all','Все инструменты',filter.m)+modules.map((m,i)=>option(i,m.name,filter.m)).join(''))}
  ${select('filterS','Статус',[['all','Все статусы'],['review','На проверке'],['done','Готово']].map(([i,n])=>option(i,n,filter.s)).join(''))}
  ${select('filterT','Источник',[['all','Все задачи'],['own','Мои задачи'],['demo','Демо']].map(([i,n])=>option(i,n,filter.type)).join(''))}
  ${tiny('resetfilter','Сбросить фильтры','rotate-ccw')}</div><div id="histbody"></div>`
@@ -256,7 +255,7 @@ function render(){
  if(member>=0&&id&&!current&&!isFilm){historyReplace('#'+page);toast('Сеанс завершён. Начните новый пример.')}
  layout(member>=0?workspace(member,current):route==='reports'?reportScreen(id,kind,idx):route==='history'?history():home())
  if(member>=0)window.bxToolStats?.open(modules[member].id)
- if(route==='reports')window.bxToolStats?.open(modules.find(x=>x.id===id)?.id||'company')
+ if(route==='reports')window.bxToolStats?.open(modules.find(x=>x.id===id)?.id||'inbox')
  scrollTo(0,0)
  if(isFilm){historyReplace('#'+page);showClip(member,id)}
  if(route==='home')paint()
@@ -365,7 +364,7 @@ function examples(){
  dialog('Тестовые примеры',list.map(([name,body],i)=>button('example','<span><b>'+esc(name)+'</b><small>'+esc(body.slice(0,85))+(body.length>85?'…':'')+'</small></span>',modules[member].icon,'choice','data-i="'+i+'"')).join(''))
 }
 function newTask(){
- dialog('Новая задача',ordered.map(i=>`<a href="#${modules[i].id}" class="choice">${sym(i,22)}<span><b>${modules[i].name}</b><small>${modules[i].desc}</small></span>${icon('chevron-right')}</a>`).join(''))
+ dialog('Новая задача',modules.map((m,i)=>`<a href="#${m.id}" class="choice">${sym(i,22)}<span><b>${m.name}</b><small>${m.desc}</small></span>${icon('chevron-right')}</a>`).join(''))
 }
 function sourceList(){
  let list=[...db.sources,...library]
@@ -396,13 +395,13 @@ function settings(){
 function help(){
  dialog('О демоверсии BX',`<div class="copytext"><h3>Демонстрационная версия</h3>
  <p>Все встроенные данные вымышлены. Для тестов используйте вымышленные материалы без персональных данных и коммерческих тайн.</p>
- <h3>Инструменты собственника</h3><p>Все компании, ИНН, сделки и события вымышлены. Расчёты выполняются по введённым значениям и правилам на экране. Внешние базы, проверка фактов, реальные поручения и рассылки в демо отключены. Указанные сроки считаются относительно момента ввода.</p>
- <p>По кнопке «Примеры» можно выбрать другой сценарий. Сохранение встроенного примера создаёт отдельную запись в «Моих задачах». Изменения своей записи обновляют результат. Чтобы сравнить несколько вариантов, нажмите «Новая задача».</p>
  <h3>Как работают помощники</h3>
  <p><b>Обращения.</b> Локальный классификатор сопоставляет слова и их фрагменты с примерами шести тем. Ответ собирается по шаблону и остаётся черновиком.</p>
  <p><b>Документы.</b> Поиск реквизитов по правилам. Файлы до 5 МБ и 50 000 знаков. У PDF до 40 страниц нужен текстовый слой. Сканирование, изображения, таблицы сложной структуры и защищённые файлы могут не прочитаться.</p>
  <p><b>База знаний.</b> Поиск по словам и словарю синонимов. В ответе приводится фрагмент материала. При удалении источника ранее сохранённые выдержки останутся в истории.</p>
  <p><b>Массовый найм.</b> Только вымышленные анкеты. Помощник ищет признаки профессионального опыта и предлагает вопросы для уточнения. Оценок в баллах, ранжирования и решений о найме нет.</p>
+ <h3>Инструменты собственника</h3><p>Все компании, ИНН, сделки и события вымышлены. Расчёты выполняются по введённым значениям и правилам на экране. Внешние базы, проверка фактов, реальные поручения и рассылки в демо отключены. Указанные сроки считаются относительно момента ввода.</p>
+ <p>По кнопке «Примеры» можно выбрать другой сценарий. Сохранение встроенного примера создаёт отдельную запись в «Моих задачах». Изменения своей записи обновляют результат. Чтобы сравнить несколько вариантов, нажмите «Новая задача».</p>
  <h3>Что сохраняется</h3><p>В статистику BX попадают только код браузера, выбранный инструмент и действие. <a href="/privacy" target="_blank" rel="noopener">Подробнее об учёте</a>. Тексты обрабатываются в памяти открытой страницы. Они удаляются при выходе из демо, перезагрузке или после 15 минут бездействия. Скачанные файлы и скопированный текст остаются у вас. Внешние нейросети, корпоративная почта и кадровые системы не подключены.</p>
  <p>«На проверке» означает, что поля документа или черновик ответа ждут сверки. Откройте результат и нажмите «Сохранить проверку».</p></div>`)
 }
@@ -538,7 +537,7 @@ function callToAction(m){
 }
 function reportScreen(id,kind,idx){
  let m=modules.findIndex(x=>x.id===id)
- if(m<0)m=4
+ if(m<0)m=0
  const base='#reports/'+modules[m].id
  const own=kind==='own'||(!kind&&db.tasks.some(t=>t.m===m&&!t.demo))
  const scope=own?'own':'samples'
@@ -562,8 +561,7 @@ function reportScreen(id,kind,idx){
 }
 function downloadReport(){
  let [,id,kind,index]=location.hash.split('/')
- const indexOfTool=modules.findIndex(x=>x.id===id)
- const m=indexOfTool<0?4:indexOfTool
+ const m=Math.max(0,modules.findIndex(x=>x.id===id))
  let own=kind==='own'||(!kind&&db.tasks.some(t=>t.m===m&&!t.demo))
  const data=db.tasks.filter(t=>t.m===m&&t.demo!==own)
  const {stats,note}=reportFor(m,data),slice=stats[Number(index)]||stats[0]
