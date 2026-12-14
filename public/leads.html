@@ -24,7 +24,7 @@
 <header class="nav"><div class="shell navin"><a class="brand" href="/">BX<small>ВНУТРЕННЯЯ БАЗА</small></a><nav class="menu"><a href="/company-check.html">Проверить компанию</a><a href="/leads.html">База лидов</a></nav><a class="btn ghost" href="/">На сайт</a></div></header>
 <main class="leadsShell">
  <div class="warn"><b>Обращения BX.</b> Доступ только для команды.</div>
- <div class="top"><div><div class="eyebrow">ВХОДЯЩИЕ КОМПАНИИ</div><h1>База лидов BX</h1></div><div class="topActions"><a class="btn primary" href="/company-check.html">+ ПРОВЕРИТЬ КОМПАНИЮ</a><button class="btn ghost" id="reload">Обновить</button></div></div>
+ <div class="top"><div><div class="eyebrow">ВХОДЯЩИЕ КОМПАНИИ</div><h1>База лидов BX</h1></div><div class="topActions"><a class="btn ghost" href="/analytics.html#instruments">Статистика инструментов</a><a class="btn primary" href="/company-check.html">+ ПРОВЕРИТЬ КОМПАНИЮ</a><button class="btn ghost" id="reload">Обновить</button></div></div>
  <div class="pipeline" id="pipeline"></div>
  <div class="layout"><div class="panel list" id="list"></div><div class="panel detail" id="detail"><div class="empty">Выберите компанию слева.</div></div></div>
 </main>
@@ -65,6 +65,7 @@ function renderDetail(){
   <div class="row"><span>Карточка</span><b>${esc(selected.id)}</b></div>
   <div class="row"><span>Этап</span><b>${esc(selected.stage||'Новая заявка')}</b></div>
   <div class="row"><span>Приоритет</span><b>${esc(selected.qualification||'Не определён')}</b></div>
+  ${selected.toolName?'<div class="row"><span>Инструмент BX</span><b>'+esc(selected.toolName)+'</b></div>':''}
   <div class="row"><span>Источник</span><b>${esc(selected.source||'Сайт BX')}</b></div>
   <div class="row"><span>Канал обращения</span><b>${esc(selected.attribution?selected.attribution.source+' / '+selected.attribution.medium:'Ранее не измерялся')}</b></div>
   <div class="row"><span>Первая страница</span><b>${esc(selected.attribution?.landingPath||'Не определена')}</b></div>

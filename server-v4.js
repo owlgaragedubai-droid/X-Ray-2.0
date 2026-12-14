@@ -50,6 +50,7 @@ let databaseReady=false;
 const notifier=createNotifier(pool);
 const workMail=createMailGateway(pool);
 const researchJobs=createResearchJobs({enrichCompany,enrichMarket,isValidInn});
+const toolsAnalytics=require('./tool-analytics').createToolAnalytics(pool);
 const traffic=createTrafficAnalytics(pool,{allowedPaths:[...editorial.articles.map(a=>'/intelligence/'+a.slug),'/privacy','/solutions/cash-flow','/solutions/cost-reduction','/solutions/profit-growth']});
 traffic.init().catch(()=>console.error('Analytics storage not ready'));
 const sourceAnalytics=createSourceAnalytics(pool);
@@ -267,6 +268,17 @@ async function api(req,res,urlPath){
     if(!job) return json(res,404,{ok:false,error:'Исследование истекло или сервер был обновлён. Запустите проверку снова.'});
     return json(res,200,{ok:true,job});
   }
+  if(urlPath==='/api/analytics/tool-event' && req.method==='POST'){
+    if(!requireJson(req,res)) return;
+    if(!allowTrafficEvent(req)) return json(res,429,{ok:false});
+    try{
+      const body=await readBody(req);
+      if(body.is_test!==true && /bot|spider|crawler|headless|uptime|healthcheck/i.test(req.headers['user-agent']||'')) return json(res,202,{ok:true});
+      const result=await toolsAnalytics.record(body);
+      if(result.ok && body.is_test===true) console.log('BX tool test',body.tool,body.action);
+      return json(res,result.status,{ok:result.ok});
+    }catch(_){return json(res,400,{ok:false});}
+  }
   if(urlPath==='/api/analytics/event' && req.method==='POST'){
     if(!requireJson(req,res)) return;
     if(!allowTrafficEvent(req)) return json(res,429,{ok:false,error:'Слишком много событий.'});
@@ -285,6 +297,7 @@ async function api(req,res,urlPath){
       const u=new URL(req.url,'http://localhost');
       const report=await traffic.report({days:Math.min(90,Math.max(1,Number(u.searchParams.get('days'))||7)),includeTests:u.searchParams.get('includeTests')==='1'||u.searchParams.get('tests')==='1'});
       report.sources=await sourceAnalytics.report({days:Number(u.searchParams.get('days'))||7,includeTests:u.searchParams.get('includeTests')==='1'||u.searchParams.get('tests')==='1'});
+      report.tools=await toolsAnalytics.report({days:report.period?.days||7,includeTests:report.includeTests===true});
       return json(res,200,{ok:true,report});
     }catch(e){ return json(res,503,{ok:false,error:'Аналитика временно недоступна.'}); }
   }
@@ -335,10 +348,12 @@ async function api(req,res,urlPath){
       // Never accept a caller-supplied research report, score or internal history.
       const now=new Date().toISOString();
       const submissionKey=typeof body.submissionKey==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.submissionKey)?body.submissionKey.toLowerCase():randomUUID();
-      const submissionHash=createHash('sha256').update(JSON.stringify({inn,...fields})).digest('hex');
+      const sourceTool=toolsAnalytics.toolFor(body);
+      const submissionHash=createHash('sha256').update(JSON.stringify({inn,...fields,toolId:sourceTool?.id})).digest('hex');
       const linkedReport=inn?researchJobs.getForLead(body.reportId,inn):null;
       const lead={
         id:'BX-'+submissionKey, ...fields, inn, submissionHash,
+        ...(sourceTool?{toolId:sourceTool.id,toolName:sourceTool.name}:{}),
         company:fields.company||(inn?'Компания '+inn:'Обращение собственника'), legalName:'',
         source:'Форма сайта BX', sourceType:'Сайт', demo:false,
         attribution:cleanAttribution(body.attribution),
@@ -350,9 +365,9 @@ async function api(req,res,urlPath){
         notification:{state:'pending',queuedAt:now},
         events:[event('intake','Получено обращение','Контакт и вопрос сохранены.')]
       };
-      const inserted=await pool.query('INSERT INTO bx_leads (id,company,legal_name,inn,demo,stage,qualification,lead_score,payload,created_at,updated_at) VALUES ($1,$2,$3,$4,FALSE,$5,$6,$7,$8::jsonb,$9,$9) ON CONFLICT (id) DO NOTHING RETURNING id',[
+      const inserted=await toolsAnalytics.saveLead('INSERT INTO bx_leads (id,company,legal_name,inn,demo,stage,qualification,lead_score,payload,created_at,updated_at) VALUES ($1,$2,$3,$4,FALSE,$5,$6,$7,$8::jsonb,$9,$9) ON CONFLICT (id) DO NOTHING RETURNING id',[
         lead.id,lead.company,'',inn,lead.stage,lead.qualification,0,JSON.stringify(lead),now
-      ]);
+      ],body,now);
       if(!inserted.rows.length){
         const previous=await pool.query("SELECT payload->>'submissionHash' AS hash FROM bx_leads WHERE id=$1",[lead.id]);
         if(previous.rows[0]?.hash!==submissionHash) return json(res,409,{ok:false,error:'Обновите страницу и повторите отправку.'});
@@ -380,6 +395,11 @@ async function api(req,res,urlPath){
 }
 
 initDb();
+toolsAnalytics.report({days:1}).then(check=>{
+  if(check.status==='available') console.log('BX tool analytics ready',check.rows.length);
+  else console.error('BX tool analytics storage not ready');
+}).catch(()=>console.error('BX tool analytics storage not ready'));
+if(pool)setInterval(()=>toolsAnalytics.prune().catch(()=>{}),3600000).unref();
 
 http.createServer(async (req,res)=>{
   try {

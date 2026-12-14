@@ -416,7 +416,7 @@ function methodology(){
 
 function tools(){
  setPagePhoto('automation');
- setMeta('Инструменты BX — демоверсии для бизнеса','Попробуйте 11 инструментов BX для работы с обращениями, документами, продажами и решениями собственника. Примеры, видео и отчёты без регистрации.');
+ setMeta('Инструменты BX — демоверсии для бизнеса','Семь инструментов для собственника и четыре ИИ-помощника для команды. Примеры, видео и отчёты без регистрации.');
  const suite=[
   ['inbox','Обращения','Определите, кому передать запрос клиента. Проверьте приоритет и черновик ответа.','Какие обращения ждут проверки?'],
   ['docs','Документы','Загрузите тестовый счёт или договор. Сверьте сумму, срок и контрагента с оригиналом.','Какие реквизиты пропущены?'],
@@ -440,20 +440,20 @@ function tools(){
    </article>`).join('')}
   </div>`;
  app.innerHTML = `<link rel="stylesheet" href="/bx-demo/catalog.css?v=2">
- <section class="shell bxShelf" id="assistants">
+ <section class="shell bxShelf" id="instruments">
   <div class="bxIntro">
    <div><div class="eyebrow">Инструменты для бизнеса</div>
     <h1>Инструменты BX</h1>
-    <p>Попробуйте 11 инструментов без регистрации. Измените данные в примере и посмотрите, как изменится отчёт.</p>
+    <p>Семь основных инструментов для диагностики бизнеса, управления и продаж. Попробуйте их на примерах и посмотрите, как меняется отчёт.</p>
    </div>
    <div class="bxIntroActions"><a class="btn primary" href="/tools/demo">Открыть общую панель</a></div>
   </div>
   <div class="bxJump" role="navigation" aria-label="Разделы каталога">
-   <a href="#support">ИИ-помощники <b>4</b></a><a href="#diagnostics">Диагностика и управление <b>4</b></a><a href="#sales">Решения и продажи <b>3</b></a>
+   <a href="#diagnostics">Диагностика и управление <b>4</b></a><a href="#sales">Решения и продажи <b>3</b></a><a href="#support">ИИ-помощники <b>4</b></a>
   </div>
-  <div class="bxGroup" id="support"><h2>ИИ-помощники</h2>${drawCards(0,4)}</div>
   <div class="bxGroup" id="diagnostics"><h2>Диагностика и управление</h2>${drawCards(4,8)}</div>
   <div class="bxGroup" id="sales"><h2>Решения и продажи</h2>${drawCards(8,11)}</div>
+  <div class="bxGroup" id="support"><h2 id="assistants">ИИ-помощники для команды</h2>${drawCards(0,4)}</div>
   <div class="bxPrivacy"><p><b>Демо работает в браузере.</b> Используйте только вымышленные данные. Введённые материалы удалятся при выходе, обновлении страницы или через 15 минут бездействия.</p>
    <a class="btn ghost" href="/contact">Обсудить внедрение</a></div>
   <dialog id="bxFilm" aria-labelledby="bxFilmTitle"></dialog>
@@ -471,9 +471,10 @@ function tools(){
     e.preventDefault();
     film.innerHTML=`<div class="bxFilmHeading"><h3 id="bxFilmTitle">${name} · ${type==='guide'?'Как пользоваться':'Как читать отчёт'}</h3><button aria-label="Закрыть" type="button">×</button></div>
      <video controls playsinline autoplay poster="${url}.jpg" src="${url}.mp4" aria-labelledby="bxFilmTitle"></video>
-     <div class="bxFilmActions"><a href="/tools/demo#${target}" class="btn primary">${type==='guide'?'Попробовать':'Открыть отчёт'}</a><a class="btn ghost" href="/contact">Обсудить внедрение</a><a class="bxSave" href="${url}.mp4" download>Скачать MP4</a></div>`;
+     <div class="bxFilmActions"><a href="/tools/demo#${target}" class="btn primary">${type==='guide'?'Попробовать':'Открыть отчёт'}</a><a class="btn ghost" href="/contact?tool=${id}">Обсудить внедрение</a><a class="bxSave" href="${url}.mp4" download>Скачать MP4</a></div>`;
     film.querySelector('button').onclick=()=>film.close();
     film.showModal();
+    window.bxToolStats?.video(film.querySelector('video'),id,type);
   }));
 }
 
@@ -497,7 +498,7 @@ function articleDetail(slug){
 
 function privacy(){
   setMeta('Обращения и персональные данные — BX','Какие данные передаются через форму BX, для чего они используются и как связаться по вопросам обработки обращения.');
-  app.innerHTML=pageHero('ДАННЫЕ И ОБРАЩЕНИЯ','Как мы используем данные вашего обращения.','Форма нужна для ответа на ваш вопрос и обсуждения возможной работы.')+`<section class="section noLine"><div class="shell policyWrap panel"><h2>Что вы передаёте</h2><p>Имя, выбранный контакт — электронную почту или телефон — и текст вопроса. Название компании, ИНН, роль и формат работы можно указать по желанию. Пожалуйста, не отправляйте через общую форму пароли, банковские реквизиты или документы с данными третьих лиц.</p><h2>Для чего используются данные</h2><p>Для регистрации обращения, ответа по указанному контакту, уточнения задачи и согласования следующего шага. Согласие на ответ не означает подписку на рекламную рассылку.</p><h2>Учёт работы сайта</h2><p>Сайт учитывает открытия страниц и действия в агрегированном виде. В счётчик не передаются текст вашего вопроса, контакты и ИНН. Для оценки источника обращения могут сохраняться ограниченные метки перехода; они не должны содержать персональные данные.</p><h2>Контакт по вопросам данных</h2><p>Управляющий партнёр BX — Сергей Савинов. По вопросам обращения, уточнения или удаления переданных данных напишите на <a href="mailto:sv@savinov.club">sv@savinov.club</a>. Укажите контакт, с которого обращались, и номер обращения, если он сохранился.</p><p class="muted">Информация о странице обновлена 3 декабря 2026 года. Условия передачи документов и работы с конфиденциальными данными согласуются отдельно перед проектом.</p><a class="btn ghost" href="/contact">Вернуться к обращению</a></div></section>`;
+  app.innerHTML=pageHero('ДАННЫЕ И ОБРАЩЕНИЯ','Как мы используем данные вашего обращения.','Форма нужна для ответа на ваш вопрос и обсуждения возможной работы.')+`<section class="section noLine"><div class="shell policyWrap panel"><h2>Что вы передаёте</h2><p>Имя, выбранный контакт — электронную почту или телефон — и текст вопроса. Название компании, ИНН, роль и формат работы можно указать по желанию. Пожалуйста, не отправляйте через общую форму пароли, банковские реквизиты или документы с данными третьих лиц.</p><h2>Для чего используются данные</h2><p>Для регистрации обращения, ответа по указанному контакту, уточнения задачи и согласования следующего шага. Согласие на ответ не означает подписку на рекламную рассылку.</p><h2>Учёт работы сайта</h2><p>Сайт учитывает открытия страниц и действия в агрегированном виде. В счётчик не передаются текст вашего вопроса, контакты и ИНН. Для оценки источника обращения могут сохраняться ограниченные метки перехода; они не должны содержать персональные данные.</p><p>Чтобы исключить повторы, сайт создаёт случайный код браузера, действующий до 90 дней. Для каждого инструмента мы учитываем открытие, просмотр видео, получение результата в демоверсии и сохранение заявки. Статистика хранится до 90 дней с хешем кода, без содержимого демоверсии и контактных данных. Название выбранного инструмента сохраняется в заявке.</p><h2>Контакт по вопросам данных</h2><p>Управляющий партнёр BX — Сергей Савинов. По вопросам обращения, уточнения или удаления переданных данных напишите на <a href="mailto:sv@savinov.club">sv@savinov.club</a>. Укажите контакт, с которого обращались, и номер обращения, если он сохранился.</p><p class="muted">Информация о странице обновлена 14 декабря 2026 года. Условия передачи документов и работы с конфиденциальными данными согласуются отдельно перед проектом.</p><a class="btn ghost" href="/contact">Вернуться к обращению</a></div></section>`;
 }
 
 function contact(){
@@ -505,13 +506,24 @@ function contact(){
   app.innerHTML = pageHero('ЗАПРОСИТЬ РАЗБОР','Начните с вопроса, который нельзя решить ещё одной планёркой.','Опишите вопрос и оставьте контакт. Название компании и ИНН можно добавить позже.') + `
   <section class="section noLine"><div class="shell"><div class="contactLayout">
     <div class="panel contactIntro"><div class="eyebrow">КАК НАЧАТЬ</div><h2>Три шага до содержательного разговора.</h2><p>Заявка не означает автоматическую продажу проекта. Сначала BX проверяет, есть ли задача, данные и основания двигаться дальше.</p><div class="contactSteps"><div><i>1</i><span><b>Ваш вопрос</b><br><span class="muted">что происходит и какое решение нужно принять</span></span></div><div><i>2</i><span><b>Короткое обсуждение</b><br><span class="muted">уточняем задачу и необходимые данные</span></span></div><div><i>3</i><span><b>Согласованный формат</b><br><span class="muted">объём, сроки, стоимость и границы результата</span></span></div></div></div>
-    <form class="panel contactForm" id="leadForm"><div class="eyebrow">ЗАЯВКА</div><div class="formGrid"><label>Компания <span class="optional">необязательно</span><input id="company" maxlength="200" placeholder="Название компании"></label><label>ИНН <span class="optional">необязательно</span><input id="inn" inputmode="numeric" maxlength="12" placeholder="10 или 12 цифр, если известен"></label><label>Ваше имя<input id="contactName" required autocomplete="name" maxlength="120" placeholder="Как к вам обращаться"></label><label>Ваша роль<input id="role" maxlength="120" placeholder="Собственник / директор / финансовый руководитель"></label><label>Email<input id="email" type="email" autocomplete="email" maxlength="254" placeholder="Для ответа на ваш вопрос"></label><label>Телефон<input id="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="Можно указать вместо email"></label><label>Формат<select id="request"><option>Разбор одного управленческого решения</option><option>Полная диагностика бизнеса</option><option>Экспертный разбор компании и рынка</option><option>Проверка отдельного решения</option><option>90 дней изменений</option><option>Партнёр собственника</option></select></label></div><label>Главный вопрос<textarea id="note" rows="5" required maxlength="5000" placeholder="Что происходит и какое решение вы хотите принять?"></textarea></label><label class="consentRow"><input id="consent" type="checkbox" required><span>Разрешаю использовать указанные данные для ответа на мой вопрос. <a href="/privacy" target="_blank" rel="noopener">Информация об обработке данных</a>.</span></label><p class="formNote">Согласие не включает рекламную рассылку. Можно также написать напрямую: <a href="mailto:sv@savinov.club">sv@savinov.club</a>.</p><button class="btn primary" type="submit">ОТПРАВИТЬ ЗАЯВКУ</button><div id="formState" aria-live="polite"></div></form>
+    <form class="panel contactForm" id="leadForm"><div class="eyebrow">ЗАЯВКА</div><div class="formGrid"><label>Компания <span class="optional">необязательно</span><input id="company" maxlength="200" placeholder="Название компании"></label><label>ИНН <span class="optional">необязательно</span><input id="inn" inputmode="numeric" maxlength="12" placeholder="10 или 12 цифр, если известен"></label><label>Ваше имя<input id="contactName" required autocomplete="name" maxlength="120" placeholder="Как к вам обращаться"></label><label>Ваша роль<input id="role" maxlength="120" placeholder="Собственник / директор / финансовый руководитель"></label><label>Email<input id="email" type="email" autocomplete="email" maxlength="254" placeholder="Для ответа на ваш вопрос"></label><label>Телефон<input id="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="Можно указать вместо email"></label><label>Инструмент BX <span class="optional">необязательно</span><select id="toolChoice"><option value="">Общий вопрос</option></select></label><label>Формат<select id="request"><option>Разбор одного управленческого решения</option><option>Полная диагностика бизнеса</option><option>Экспертный разбор компании и рынка</option><option>Проверка отдельного решения</option><option>90 дней изменений</option><option>Партнёр собственника</option></select></label></div><label>Главный вопрос<textarea id="note" rows="5" required maxlength="5000" placeholder="Что происходит и какое решение вы хотите принять?"></textarea></label><label class="consentRow"><input id="consent" type="checkbox" required><span>Разрешаю использовать указанные данные для ответа на мой вопрос. <a href="/privacy" target="_blank" rel="noopener">Информация об обработке данных</a>.</span></label><p class="formNote">Согласие не включает рекламную рассылку. Можно также написать напрямую: <a href="mailto:sv@savinov.club">sv@savinov.club</a>.</p><button class="btn primary" type="submit">ОТПРАВИТЬ ЗАЯВКУ</button><div id="formState" aria-live="polite"></div></form>
   </div></div></section>`;
   if(serverRender) return;
   const form = document.getElementById('leadForm');
   let submissionKey=crypto.randomUUID();
   form.addEventListener('input',()=>{submissionKey=crypto.randomUUID();});
   const initial=new URLSearchParams(location.search);
+  const choice=document.getElementById('toolChoice');
+  let group;
+  for(const item of window.bxInstruments||[]){
+    if(group?.label!==item.group){
+      group=document.createElement('optgroup');
+      group.label=item.group;
+      choice.append(group);
+    }
+    const selected=item.id===initial.get('tool');
+    group.append(new Option(item.name,item.id,selected,selected));
+  }
   document.getElementById('company').value=initial.get('company')||'';
   document.getElementById('inn').value=(initial.get('inn')||'').replace(/\D/g,'').slice(0,12);
   const reportId=/^[a-f0-9-]{36}$/.test(initial.get('report')||'')?initial.get('report'):'';
@@ -538,7 +550,7 @@ function contact(){
       const inn=document.getElementById('inn').value.trim();
       if(inn && !/^(?:\d{10}|\d{12})$/.test(inn)) throw new Error('Укажите ИНН из 10 или 12 цифр либо оставьте поле пустым.');
       if(!document.getElementById('consent').checked) throw new Error('Подтвердите использование данных для ответа.');
-      const response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({submissionKey,reportId,consent:true,consentVersion:'2026-12-03',attribution:typeof window.bxAttribution==='function'?window.bxAttribution():undefined,is_test:window.bxTrafficIsTest?.()===true,email,phone,contactName:document.getElementById('contactName').value,company:document.getElementById('company').value,inn:document.getElementById('inn').value,contactRole:document.getElementById('role').value,request:document.getElementById('request').value,note:document.getElementById('note').value,source:'Основной сайт BX',sourceType:'Сайт'})});
+      const response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({submissionKey,reportId,...(choice.value?{toolId:choice.value,toolVisitor:window.bxToolStats?.visitor()}:{}),consent:true,consentVersion:'2026-12-03',attribution:typeof window.bxAttribution==='function'?window.bxAttribution():undefined,is_test:window.bxTrafficIsTest?.()===true,email,phone,contactName:document.getElementById('contactName').value,company:document.getElementById('company').value,inn:document.getElementById('inn').value,contactRole:document.getElementById('role').value,request:document.getElementById('request').value,note:document.getElementById('note').value,source:'Основной сайт BX',sourceType:'Сайт'})});
       const data=await response.json(); if(!response.ok||!data.ok) throw new Error(data.error||'Не удалось отправить заявку');
       const message=document.createElement('div'); message.className='formSuccess';
       message.textContent='Обращение сохранено. Номер: '+data.requestId+'. Мы ответим по указанному контакту.'; box.replaceChildren(message); form.reset(); submissionKey=crypto.randomUUID();
@@ -573,7 +585,7 @@ function scanResult(){
   const avg=scanAnswers.reduce((a,b)=>a+b,0)/(scanAnswers.length*3);
   const overall=avg>.72?['В целом устойчиво','good']:avg>.45?['Требует внимания','warn']:['Есть заметные риски','bad'];
   const items=[scanAnswers[2]<=1?['Денежный поток','Деньги могут застревать внутри бизнеса','bad']:['Денежный поток','Существенных тревожных сигналов пока не видно','good'],scanAnswers[4]<=1?['Зависимость от собственника','Слишком много решений проходят через владельца','warn']:['Зависимость от собственника','Управление выглядит достаточно распределённым','good'],scanAnswers[5]<=1?['Продажи','Нужно повысить прозрачность воронки и причин потерь','warn']:['Продажи','Картина выглядит достаточно прозрачной','good']];
-  app.innerHTML=`<section class="scanWrap" style="width:min(1050px,calc(100% - 40px))"><div class="eyebrow">РЕЗУЛЬТАТ БЫСТРОЙ ДИАГНОСТИКИ</div><div class="resultSimple" style="margin-top:18px"><div class="panel resultCard"><div class="eyebrow">ОБЩАЯ КАРТИНА</div><div class="resultState">${overall[0]}</div>${state(overall[0],overall[1])}<p class="muted">Это не оценка компании по баллам. Это указатель, какие зоны стоит проверить глубже.</p></div><div class="panel pathVisual"><div class="eyebrow">КУДА СМОТРЕТЬ ПЕРВЫМ</div><div class="priorityList">${items.map(x=>`<div class="priority"><i style="background:var(--${x[2]==='bad'?'bad':x[2]==='warn'?'warn':'good'})"></i><div><b>${x[0]}</b><div class="muted">${x[1]}</div></div></div>`).join('')}</div></div></div>${actions('/company-check.html','ПРОВЕРИТЬ КОМПАНИЮ','/contact','ОБСУДИТЬ РЕЗУЛЬТАТ')}</section>`;
+  app.innerHTML=`<section class="scanWrap" style="width:min(1050px,calc(100% - 40px))"><div class="eyebrow">РЕЗУЛЬТАТ БЫСТРОЙ ДИАГНОСТИКИ</div><div class="resultSimple" style="margin-top:18px"><div class="panel resultCard"><div class="eyebrow">ОБЩАЯ КАРТИНА</div><div class="resultState">${overall[0]}</div>${state(overall[0],overall[1])}<p class="muted">Это не оценка компании по баллам. Это указатель, какие зоны стоит проверить глубже.</p></div><div class="panel pathVisual"><div class="eyebrow">КУДА СМОТРЕТЬ ПЕРВЫМ</div><div class="priorityList">${items.map(x=>`<div class="priority"><i style="background:var(--${x[2]==='bad'?'bad':x[2]==='warn'?'warn':'good'})"></i><div><b>${x[0]}</b><div class="muted">${x[1]}</div></div></div>`).join('')}</div></div></div>${actions('/company-check.html','ПРОВЕРИТЬ КОМПАНИЮ','/contact?tool=scan','ОБСУДИТЬ РЕЗУЛЬТАТ')}</section>`;
 }
 
 function report(){

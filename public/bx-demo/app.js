@@ -95,6 +95,7 @@ function runBiz(){
  const existing=member===7?db.tasks.find(r=>!r.demo&&r.m===7&&r.input.area===input.area):current&&!current.demo?current:null
  if(existing)t.id=existing.id
  if(!update({...db,tasks:[t,...db.tasks.filter(row=>row.id!==t.id)]}))return
+ window.bxToolStats?.trial(modules[member].id)
  go(href(t),true)
 }
 function businessOutput(m,t){
@@ -112,7 +113,8 @@ function renderBusiness(r){
  return '<div class="bizvalue">'+esc(r.headline)+'</div><dl class="bizdata">'+r.details.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+
  '</dl><div class="bizaction"><b>Следующий шаг</b><p>'+esc(r.action)+'</p></div>'
 }
-const families=[['ИИ-помощники',0,4],['Диагностика и управление',4,8],['Решения и продажи',8,11]]
+const families=[['Диагностика и управление',4,8],['Решения и продажи',8,11],['ИИ-помощники',0,4]]
+const ordered=families.flatMap(([,a,b])=>Array.from({length:b-a},(_,j)=>a+j))
 function groupedCards(){
  return families.map(([name,from,end])=>'<section class="family"><h2>'+name+'</h2><div class="cards '+(from===8?'trio':'')+'">'+modules.slice(from,end).map((m,j)=>{
    const i=j+from
@@ -175,7 +177,7 @@ function home(){
 function history(){
  return `<div class="pagehead"><h1>История задач</h1>${button('new','Новая задача','plus','btn primary')}</div>
  <div class="filters"><label class="find">${icon('search')}<input autocomplete="off" type="search" aria-label="Поиск по задачам" placeholder="Поиск по задачам" id="filterQ" value="${esc(filter.q)}" maxlength="160"></label>
- ${select('filterM','Инструмент',option('all','Все инструменты',filter.m)+modules.map((m,i)=>option(i,m.name,filter.m)).join(''))}
+ ${select('filterM','Инструмент',option('all','Все инструменты',filter.m)+ordered.map(i=>option(i,modules[i].name,filter.m)).join(''))}
  ${select('filterS','Статус',[['all','Все статусы'],['review','На проверке'],['done','Готово']].map(([i,n])=>option(i,n,filter.s)).join(''))}
  ${select('filterT','Источник',[['all','Все задачи'],['own','Мои задачи'],['demo','Демо']].map(([i,n])=>option(i,n,filter.type)).join(''))}
  ${tiny('resetfilter','Сбросить фильтры','rotate-ccw')}</div><div id="histbody"></div>`
@@ -253,6 +255,9 @@ function render(){
  const isFilm=member>=0&&['guide','report'].includes(id)
  if(member>=0&&id&&!current&&!isFilm){historyReplace('#'+page);toast('Сеанс завершён. Начните новый пример.')}
  layout(member>=0?workspace(member,current):route==='reports'?reportScreen(id,kind,idx):route==='history'?history():home())
+ if(member>=0)window.bxToolStats?.open(modules[member].id)
+ if(route==='reports')window.bxToolStats?.open(modules.find(x=>x.id===id)?.id||'company')
+ scrollTo(0,0)
  if(isFilm){historyReplace('#'+page);showClip(member,id)}
  if(route==='home')paint()
  if(route==='reports'&&idx!==undefined&&matchMedia('(max-width: 930px)').matches)$('#selection')?.scrollIntoView({block:'start'})
@@ -260,7 +265,6 @@ function render(){
  if(route==='history')filterRows()
  if(member===1)dropzone()
  if(member===3)checkAllText()
- scrollTo(0,0)
  if(current&&focusResult&&matchMedia('(max-width: 930px)').matches)$('#output').scrollIntoView({block:'start'})
  focusResult=false
 }
@@ -309,7 +313,10 @@ function startTask(e){
    input={job,indices}
  }else if(!input)return setError(['Введите текст обращения.','Загрузите файл или вставьте текст.','Введите вопрос.'][member])
  const t=makeTask(member,input,{title:$('#tasktitle')?.value,sources:db.sources})
- if(update({...db,tasks:[t,...db.tasks]}))go(href(t),true)
+ if(update({...db,tasks:[t,...db.tasks]})){
+   window.bxToolStats?.trial(modules[member].id)
+   go(href(t),true)
+ }
 }
 function edited(){
  const result={...current.result}
@@ -358,7 +365,7 @@ function examples(){
  dialog('Тестовые примеры',list.map(([name,body],i)=>button('example','<span><b>'+esc(name)+'</b><small>'+esc(body.slice(0,85))+(body.length>85?'…':'')+'</small></span>',modules[member].icon,'choice','data-i="'+i+'"')).join(''))
 }
 function newTask(){
- dialog('Новая задача',modules.map((m,i)=>`<a href="#${m.id}" class="choice">${sym(i,22)}<span><b>${m.name}</b><small>${m.desc}</small></span>${icon('chevron-right')}</a>`).join(''))
+ dialog('Новая задача',ordered.map(i=>`<a href="#${modules[i].id}" class="choice">${sym(i,22)}<span><b>${modules[i].name}</b><small>${modules[i].desc}</small></span>${icon('chevron-right')}</a>`).join(''))
 }
 function sourceList(){
  let list=[...db.sources,...library]
@@ -389,14 +396,14 @@ function settings(){
 function help(){
  dialog('О демоверсии BX',`<div class="copytext"><h3>Демонстрационная версия</h3>
  <p>Все встроенные данные вымышлены. Для тестов используйте вымышленные материалы без персональных данных и коммерческих тайн.</p>
+ <h3>Инструменты собственника</h3><p>Все компании, ИНН, сделки и события вымышлены. Расчёты выполняются по введённым значениям и правилам на экране. Внешние базы, проверка фактов, реальные поручения и рассылки в демо отключены. Указанные сроки считаются относительно момента ввода.</p>
+ <p>По кнопке «Примеры» можно выбрать другой сценарий. Сохранение встроенного примера создаёт отдельную запись в «Моих задачах». Изменения своей записи обновляют результат. Чтобы сравнить несколько вариантов, нажмите «Новая задача».</p>
  <h3>Как работают помощники</h3>
  <p><b>Обращения.</b> Локальный классификатор сопоставляет слова и их фрагменты с примерами шести тем. Ответ собирается по шаблону и остаётся черновиком.</p>
  <p><b>Документы.</b> Поиск реквизитов по правилам. Файлы до 5 МБ и 50 000 знаков. У PDF до 40 страниц нужен текстовый слой. Сканирование, изображения, таблицы сложной структуры и защищённые файлы могут не прочитаться.</p>
  <p><b>База знаний.</b> Поиск по словам и словарю синонимов. В ответе приводится фрагмент материала. При удалении источника ранее сохранённые выдержки останутся в истории.</p>
  <p><b>Массовый найм.</b> Только вымышленные анкеты. Помощник ищет признаки профессионального опыта и предлагает вопросы для уточнения. Оценок в баллах, ранжирования и решений о найме нет.</p>
- <h3>Инструменты собственника</h3><p>Все компании, ИНН, сделки и события вымышлены. Расчёты выполняются по введённым значениям и правилам на экране. Внешние базы, проверка фактов, реальные поручения и рассылки в демо отключены. Указанные сроки считаются относительно момента ввода.</p>
- <p>По кнопке «Примеры» можно выбрать другой сценарий. Сохранение встроенного примера создаёт отдельную запись в «Моих задачах». Изменения своей записи обновляют результат. Чтобы сравнить несколько вариантов, нажмите «Новая задача».</p>
- <h3>Что сохраняется</h3><p>Тексты обрабатываются в памяти открытой страницы. Они удаляются при выходе из демо, перезагрузке или после 15 минут бездействия. Скачанные файлы и скопированный текст остаются у вас. Внешние нейросети, корпоративная почта и кадровые системы не подключены.</p>
+ <h3>Что сохраняется</h3><p>В статистику BX попадают только код браузера, выбранный инструмент и действие. <a href="/privacy" target="_blank" rel="noopener">Подробнее об учёте</a>. Тексты обрабатываются в памяти открытой страницы. Они удаляются при выходе из демо, перезагрузке или после 15 минут бездействия. Скачанные файлы и скопированный текст остаются у вас. Внешние нейросети, корпоративная почта и кадровые системы не подключены.</p>
  <p>«На проверке» означает, что поля документа или черновик ответа ждут сверки. Откройте результат и нажмите «Сохранить проверку».</p></div>`)
 }
 function confirmAction(title,text,action,label,id=''){
@@ -518,19 +525,20 @@ function showClip(m,type){
  const label=type==='guide'?'Как пользоваться':'Как читать отчёт'
  dialog(mod.name+' · '+label,`<video controls autoplay playsinline preload="metadata" poster="${url}.jpg" src="${url}.mp4" aria-label="${esc(label)}"></video>
  <div class="actions"><a href="#${type==='guide'?mod.id:'reports/'+mod.id+'/samples'}" class="btn primary">${type==='guide'?'Попробовать':'Открыть отчёт'}</a>
- <a href="/contact" class="btn">Обсудить внедрение</a>
+ <a href="/contact?tool=${mod.id}" class="btn">Обсудить внедрение</a>
  <a class="textbtn" href="${url}.mp4" download>Скачать MP4</a></div>`,'movie')
+ window.bxToolStats?.video(modal.querySelector('video'),mod.id,type)
 }
 function clipBar(m){
  return `<div class="clipbar c${m}">${clipLinks(m)}<a class="textbtn" href="#reports/${modules[m].id}/${db.tasks.some(t=>t.m===m&&!t.demo)?'own':'samples'}">${icon('list-checks')}Отчёт</a>
  ${button('share','Ссылка на инструмент','copy','textbtn',`data-m="${m}"`)}</div>`
 }
 function callToAction(m){
- return `<div class="talk c${m}"><div><h3>${['Хотите разобрать поток обращений?','Нужна проверка ваших документов?','Хотите подключить свои регламенты?','Хотите обсудить критерии своей вакансии?'][m]||modules[m].cta}</h3><p>Обсудим с вами рабочий процесс и задачу для пилотного запуска.</p></div><a class="btn" href="/contact">Обсудить внедрение</a></div>`
+ return `<div class="talk c${m}"><div><h3>${['Хотите разобрать поток обращений?','Нужна проверка ваших документов?','Хотите подключить свои регламенты?','Хотите обсудить критерии своей вакансии?'][m]||modules[m].cta}</h3><p>Обсудим с вами рабочий процесс и задачу для пилотного запуска.</p></div><a class="btn" href="/contact?tool=${modules[m].id}">Обсудить внедрение</a></div>`
 }
 function reportScreen(id,kind,idx){
  let m=modules.findIndex(x=>x.id===id)
- if(m<0)m=0
+ if(m<0)m=4
  const base='#reports/'+modules[m].id
  const own=kind==='own'||(!kind&&db.tasks.some(t=>t.m===m&&!t.demo))
  const scope=own?'own':'samples'
@@ -554,7 +562,8 @@ function reportScreen(id,kind,idx){
 }
 function downloadReport(){
  let [,id,kind,index]=location.hash.split('/')
- const m=Math.max(0,modules.findIndex(x=>x.id===id))
+ const indexOfTool=modules.findIndex(x=>x.id===id)
+ const m=indexOfTool<0?4:indexOfTool
  let own=kind==='own'||(!kind&&db.tasks.some(t=>t.m===m&&!t.demo))
  const data=db.tasks.filter(t=>t.m===m&&t.demo!==own)
  const {stats,note}=reportFor(m,data),slice=stats[Number(index)]||stats[0]

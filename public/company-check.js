@@ -162,6 +162,7 @@
     try{sessionStorage.setItem('bx_report_context',JSON.stringify({inn:current.inn,reportId:currentReportId,note,at:Date.now()}));}catch{}
     const q=new URLSearchParams({inn:current.inn,company:current.company||current.legalName||'',report:currentReportId});
     if(window.bxTrafficIsTest?.())q.set('bx_test','1');
+    q.set('tool','company');
     location.href='/contact?'+q;
   });
   $('printReport').addEventListener('click',()=>{
